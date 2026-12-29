@@ -632,6 +632,23 @@
             modal.classList.remove('flex');
         };
 
+        window.openFirebaseConfigModal = function() {
+            if (!isAdminMode) {
+                openAdminPasswordModal();
+                return;
+            }
+            const modal = document.getElementById('firebase-modal');
+            const input = document.getElementById('firebase-url-input');
+            const errEl = document.getElementById('firebase-config-error');
+            let savedUrl = '';
+            try { savedUrl = localStorage.getItem(FIREBASE_DB_URL_KEY) || ''; } catch (e) {}
+            input.value = rtdbBaseUrl || savedUrl;
+            errEl.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        };
+
         window.handleFirebaseConfigSubmit = async function(e) {
             e.preventDefault();
             const raw = document.getElementById('firebase-url-input').value;
