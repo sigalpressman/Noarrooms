@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קן פרדס חנה - הנוער העובד והלומד | שיבוץ חדרים</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (playful cartoon Hebrew font) & Rubik -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Cartoon Comic-Book Theme Styles */
+        body {
+            font-family: 'Fredoka', 'Rubik', sans-serif;
+            background-color: #fef3c7;
+            background-image: 
+                radial-gradient(#fcd34d 1.8px, transparent 1.8px),
+                radial-gradient(#fde68a 1.8px, #fef3c7 1.8px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: #1e293b;
+        }
+
+        .cartoon-card {
+            border: 3px solid #1e293b;
+            box-shadow: 5px 5px 0px #1e293b;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+        }
+
+        .cartoon-card-interactive:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px #1e293b;
+        }
+
+        .cartoon-card-interactive:active {
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0px #1e293b;
+        }
+
+        .cartoon-btn {
+            border: 3px solid #1e293b;
+            box-shadow: 4px 4px 0px #1e293b;
+            transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .cartoon-btn:hover {
+            transform: translate(-1px, -2px);
+            box-shadow: 5px 6px 0px #1e293b;
+        }
+
+        .cartoon-btn:active, .cartoon-btn-active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #1e293b;
+        }
+
+        /* SVG Room Hover Effects */
+        .svg-room {
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.15s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .svg-room:hover {
+            filter: brightness(1.06) drop-shadow(0px 4px 0px rgba(30, 41, 59, 0.35));
+        }
+
+        .svg-room:active {
+            filter: brightness(0.96);
+        }
+
+        /* Modal Bounce Animation */
+        @keyframes modalPop {
+            0% { transform: scale(0.85) translateY(15px); opacity: 0; }
+            70% { transform: scale(1.03) translateY(-3px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .animate-modal-pop {
+            animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Subtle Float for Title Icon */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-4px) rotate(3deg); }
+        }
+        .float-icon {
+            animation: gentleFloat 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12 px-3 sm:px-6 pt-5 overflow-x-hidden">
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- Header -->
+        <header class="bg-[#1d4ed8] text-white rounded-3xl p-5 sm:p-6 cartoon-card relative overflow-hidden">
+            <!-- Decorative background shapes -->
+            <div class="absolute -left-6 -top-6 w-24 h-24 rounded-full bg-blue-400 opacity-50 pointer-events-none"></div>
+            <div class="absolute right-10 -bottom-8 w-28 h-28 rounded-full bg-blue-600 opacity-40 pointer-events-none"></div>
+            
+            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-right">
+                    <!-- Logo Upload Badge -->
+                    <div class="relative group shrink-0">
+                        <input type="file" id="logo-upload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                        <button type="button" onclick="document.getElementById('logo-upload').click()" title="לחצו להעלאת לוגו מותאם אישית"
+                            class="w-20 h-20 bg-white/95 text-slate-900 rounded-2xl border-[3px] border-slate-900 shadow-[3px_3px_0px_#1e293b] flex items-center justify-center overflow-hidden hover:scale-105 transition-transform cursor-pointer relative p-1">
+                            <img id="ken-logo-img" src="" alt="לוגו קן פרדס חנה" class="hidden w-full h-full object-contain">
+                            <div id="ken-logo-placeholder" class="w-full h-full flex items-center justify-center">
+                                <!-- Faithful transparent inline SVG of the HaNoar HaOved VeHaLomed emblem -->
+                                <svg viewBox="0 0 220 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="סמל הנוער העובד והלומד">
+                                    <!-- Left Olive Branch (Wreath) -->
+                                    <g fill="#5cb85c" stroke="#1f2937" stroke-width="1.2">
+                                        <path d="M68,176 C32,148 22,96 42,46" fill="none" stroke="#4a9a4a" stroke-width="3.5" stroke-linecap="round"/>
+                                        <!-- Outer left leaves -->
+                                        <path d="M40,56 C28,50 24,38 30,30 C38,34 44,44 40,56 Z"/>
+                                        <path d="M35,78 C20,74 14,62 20,52 C29,56 36,66 35,78 Z"/>
+                                        <path d="M32,102 C16,100 10,88 15,77 C24,80 32,90 32,102 Z"/>
+                                        <path d="M35,126 C18,126 11,116 15,104 C25,106 34,114 35,126 Z"/>
+                                        <path d="M44,148 C27,151 19,142 22,130 C32,131 41,137 44,148 Z"/>
+                                        <path d="M58,167 C43,174 33,167 34,155 C44,154 53,157 58,167 Z"/>
+                                        <!-- Inner left leaves -->
+                                        <path d="M43,48 C50,36 58,32 62,40 C58,48 50,52 43,48 Z"/>
+                                        <path d="M38,70 C47,58 55,56 59,64 C54,72 46,74 38,70 Z"/>
+                                        <path d="M36,94 C46,84 55,82 58,91 C52,98 44,99 36,94 Z"/>
+                                        <path d="M39,118 C50,109 59,108 61,117 C55,123 47,124 39,118 Z"/>
+                                        <path d="M47,140 C59,134 68,134 68,143 C62,148 53,147 47,140 Z"/>
+                                        <path d="M61,160 C72,157 81,158 79,167 C72,170 65,167 61,160 Z"/>
+                                    </g>
+
+                                    <!-- Right Olive Branch (Wreath) -->
+                                    <g fill="#5cb85c" stroke="#1f2937" stroke-width="1.2">
+                                        <path d="M152,176 C188,148 198,96 178,46" fill="none" stroke="#4a9a4a" stroke-width="3.5" stroke-linecap="round"/>
+                                        <!-- Outer right leaves -->
+                                        <path d="M180,56 C192,50 196,38 190,30 C182,34 176,44 180,56 Z"/>
+                                        <path d="M185,78 C200,74 206,62 200,52 C191,56 184,66 185,78 Z"/>
+                                        <path d="M188,102 C204,100 210,88 205,77 C196,80 188,90 188,102 Z"/>
+                                        <path d="M185,126 C202,126 209,116 205,104 C195,106 186,114 185,126 Z"/>
+                                        <path d="M176,148 C193,151 201,142 198,130 C188,131 179,137 176,148 Z"/>
+                                        <path d="M162,167 C177,174 187,167 186,155 C176,154 167,157 162,167 Z"/>
+                                        <!-- Inner right leaves -->
+                                        <path d="M177,48 C170,36 162,32 158,40 C162,48 170,52 177,48 Z"/>
+                                        <path d="M182,70 C173,58 165,56 161,64 C166,72 174,74 182,70 Z"/>
+                                        <path d="M184,94 C174,84 165,82 162,91 C168,98 176,99 184,94 Z"/>
+                                        <path d="M181,118 C170,109 161,108 159,117 C165,123 173,124 181,118 Z"/>
+                                        <path d="M173,140 C161,134 152,134 152,143 C158,148 167,147 173,140 Z"/>
+                                        <path d="M159,160 C148,157 139,158 141,167 C148,170 155,167 159,160 Z"/>
+                                    </g>
+
+                                    <!-- Golden-Yellow Wheat Stalk (angled left behind ribbon) -->
+                                    <g>
+                                        <path d="M62,150 Q72,96 96,38" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                                        <g fill="#fbbf24" stroke="#78350f" stroke-width="1">
+                                            <ellipse cx="75" cy="92" rx="6" ry="10" transform="rotate(24 75 92)"/>
+                                            <ellipse cx="83" cy="76" rx="6" ry="10" transform="rotate(26 83 76)"/>
+                                            <ellipse cx="91" cy="60" rx="5.5" ry="9.5" transform="rotate(28 91 60)"/>
+                                            <ellipse cx="97" cy="45" rx="5" ry="9" transform="rotate(30 97 45)"/>
+                                            <ellipse cx="64" cy="86" rx="6" ry="10" transform="rotate(-18 64 86)"/>
+                                            <ellipse cx="71" cy="69" rx="6" ry="10" transform="rotate(-16 71 69)"/>
+                                            <ellipse cx="79" cy="53" rx="5.5" ry="9.5" transform="rotate(-14 79 53)"/>
+                                            <ellipse cx="88" cy="39" rx="5" ry="8.5" transform="rotate(-10 88 39)"/>
+                                        </g>
+                                        <!-- Wheat whiskers -->
+                                        <path d="M96,38 L104,18 M88,36 L94,16 M100,44 L112,24 M82,42 L84,22" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+                                    </g>
+
+                                    <!-- Hoe / Spear (angled right behind ribbon) -->
+                                    <g>
+                                        <!-- Wooden handle -->
+                                        <line x1="126" y1="36" x2="146" y2="152" stroke="#7c4a46" stroke-width="6" stroke-linecap="round"/>
+                                        <!-- Top grey spear tip -->
+                                        <polygon points="122,18 114,44 138,40" fill="#9ca3af" stroke="#1f2937" stroke-width="1.5" stroke-linejoin="round"/>
+                                        <!-- Bottom grey hoe blade -->
+                                        <path d="M120,152 L156,144 L161,158 L124,168 Q114,166 120,152 Z" fill="#9ca3af" stroke="#1f2937" stroke-width="1.5" stroke-linejoin="round"/>
+                                        <line x1="128" y1="158" x2="148" y2="153" stroke="#1f2937" stroke-width="2" stroke-linecap="round"/>
+                                    </g>
+
+                                    <!-- Bold Red Wavy Ribbon (3 diagonal folds) -->
+                                    <g stroke="#1f2937" stroke-width="2" stroke-linejoin="round">
+                                        <!-- Ribbon back folds (darker crimson for 3D wrap effect) -->
+                                        <path d="M52,88 L172,72 L166,104 L46,118 Z" fill="#991b1b"/>
+                                        <path d="M174,112 L52,126 L58,154 L180,140 Z" fill="#991b1b"/>
+
+                                        <!-- Top Fold: לעבודה للعمل -->
+                                        <path d="M64,74 Q122,52 178,66 L172,94 Q118,80 58,100 Z" fill="#dc2626"/>
+                                        <!-- Middle Fold: להגנה للدفاع -->
+                                        <path d="M44,88 Q106,108 164,116 L158,142 Q98,136 38,116 Z" fill="#dc2626"/>
+                                        <!-- Bottom Fold: وللسلام ולשלום -->
+                                        <path d="M48,130 Q116,142 182,114 L176,144 Q112,168 54,158 Z" fill="#dc2626"/>
+                                    </g>
+
+                                    <!-- Ribbon Hebrew / Arabic Text -->
+                                    <g fill="#111827" font-family="'Rubik', 'Fredoka', sans-serif" font-weight="800" text-anchor="middle">
+                                        <text x="122" y="83" font-size="14" transform="rotate(-4 122 83)">לעבודה للعمل</text>
+                                        <text x="98" y="121" font-size="13.5" transform="rotate(9 98 121)">להגנה للدفاع</text>
+                                        <text x="118" y="147" font-size="14" transform="rotate(-4 118 147)">ולשלום وللسلام</text>
+                                    </g>
+
+                                    <!-- Bottom Motto: اصعد وحقق / עלה והגשם -->
+                                    <g fill="#6d4c41" font-family="'Rubik', 'Fredoka', sans-serif" font-weight="700" text-anchor="middle">
+                                        <text x="110" y="191" font-size="13">اصعد وحقق</text>
+                                        <text x="110" y="207" font-size="13.5">עלה והגשם</text>
+                                    </g>
+                                </svg>
+                            </div>
+                        </button>
+                        <span class="pointer-events-none absolute -bottom-1 -left-1 bg-white text-slate-900 text-[10px] font-bold w-6 h-6 rounded-full border-2 border-slate-900 flex items-center justify-center shadow-[1px_1px_0px_#1e293b]" title="העלאת תמונת לוגו מותאמת">
+                            📷
+                        </span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-bold tracking-wide drop-shadow-[2px_2px_0px_#1e293b]">
+                            קן פרדס חנה
+                        </h1>
+                        <p class="text-blue-100 font-medium text-sm sm:text-base mt-0.5">
+                            הנוער העובד והלומד — שריון חדרים לפעולות
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Sync Status & Counters -->
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" id="admin-toggle-btn" onclick="toggleAdminMode()"
+                        class="cartoon-btn bg-amber-300 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <span>🛡️</span>
+                        <span id="admin-toggle-text">מצב מנהל: כבוי</span>
+                    </button>
+                    <div id="sync-status" class="bg-white text-slate-800 px-3 py-1.5 rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#1e293b] text-xs font-bold flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
+                        <span id="sync-text">מתחבר...</span>
+                    </div>
+                    <div class="bg-[#22c55e] text-slate-900 px-3 py-1.5 rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#1e293b] text-xs sm:text-sm font-bold">
+                        ✅ <span id="free-count">10</span> פנויים
+                    </div>
+                    <div class="bg-[#ef4444] text-white px-3 py-1.5 rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#1e293b] text-xs sm:text-sm font-bold">
+                        🔒 <span id="booked-count">0</span> תפוסים
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic 2-Week Date Selector (Tuesdays & Fridays) -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 cartoon-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <label class="text-sm sm:text-base font-bold text-slate-700 flex items-center gap-1.5">
+                    <span>📅</span> בחרו תאריך פעילות (שבועיים קרובים • ימי שלישי ושישי):
+                </label>
+                <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                    <span class="flex items-center gap-1.5"><span class="inline-block w-3.5 h-3.5 rounded-md bg-[#4ade80] border-2 border-slate-900"></span> פנוי</span>
+                    <span class="flex items-center gap-1.5"><span class="inline-block w-3.5 h-3.5 rounded-md bg-[#f87171] border-2 border-slate-900"></span> תפוס</span>
+                </div>
+            </div>
+
+            <!-- Date tabs dynamically injected here -->
+            <div id="date-tabs" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+
+            <!-- Active Selection Banner -->
+            <div class="mt-4 pt-3 border-t-2 border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+                <div class="text-slate-700">
+                    מציג שיבוץ עבור: 
+                    <span id="current-selection-label" class="bg-blue-100 text-blue-900 px-2.5 py-0.5 rounded-lg border-2 border-slate-800 mr-1">
+                        טוען תאריך...
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Mode Panel (Dates editor + Bookings manager) -->
+        <section id="admin-panel" class="hidden bg-amber-50 rounded-3xl p-4 sm:p-5 cartoon-card space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-slate-900/30 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl bg-amber-300 w-10 h-10 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b]">🛡️</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">לוח בקרה — מצב מנהל</h2>
+                        <p class="text-xs font-semibold text-slate-700">עריכת תאריכי הפעילות, החלפת שמות מדריכים ופינוי מהיר של חדרים</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openFirebaseConfigModal()"
+                        class="cartoon-btn bg-white text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <span>🔥</span>
+                        <span>הגדרות Firebase</span>
+                    </button>
+                    <button type="button" onclick="resetDatesToAuto()" class="cartoon-btn bg-white text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold">
+                        🔄 איפוס תאריכים אוטומטי
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dates Editor -->
+            <div class="space-y-2.5">
+                <h3 class="text-sm font-bold text-slate-900">📅 עריכת תאריכי הפעילות (4 משבצות)</h3>
+                <div id="admin-dates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                <div id="admin-date-error" class="hidden text-xs font-bold text-red-700 bg-red-100 border-2 border-red-400 rounded-xl p-2"></div>
+            </div>
+
+            <!-- Bookings Quick Manager for Selected Date -->
+            <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-900">📋 ניהול הרשמות לתאריך הנבחר</h3>
+                    <button type="button" onclick="clearAllBookingsForCurrentDate()" class="cartoon-btn bg-red-400 text-slate-900 px-3 py-1 rounded-xl text-xs font-bold">
+                        🗑️ פנה את כל החדרים ביום זה
+                    </button>
+                </div>
+                <div id="admin-bookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- Two Simultaneous Panels Side-by-Side (Stacked on Mobile) -->
+        <main class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+
+            <!-- Panel 1: Young Layer (שכבה צעירה) -->
+            <section class="bg-white rounded-3xl p-4 sm:p-5 cartoon-card space-y-4">
+                <div class="flex items-center justify-between gap-2 bg-emerald-100 border-[3px] border-slate-900 rounded-2xl p-3 shadow-[3px_3px_0px_#1e293b]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl bg-[#facc15] w-11 h-11 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b]">🌱</span>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">פעולת שכבה צעירה</h2>
+                            <p class="text-xs font-bold text-slate-700">לחצו ישירות על חדר בשרטוט לשיריון או עריכה</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-1.5 text-xs font-bold">
+                        <span class="bg-[#4ade80] text-slate-900 px-2 py-0.5 rounded-lg border-2 border-slate-900 text-center">✅ <span id="free-count-young">5</span></span>
+                        <span class="bg-[#f87171] text-white px-2 py-0.5 rounded-lg border-2 border-slate-900 text-center">🔒 <span id="booked-count-young">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Interactive Cartoon Floor Plan (Young) - Direct On-Map Booking -->
+                <div class="w-full overflow-x-auto pb-1">
+                    <div id="floorplan-map-young" class="min-w-[540px] xl:min-w-0"></div>
+                </div>
+            </section>
+
+            <!-- Panel 2: Teen Layer (שכבה מתבגרת) -->
+            <section class="bg-white rounded-3xl p-4 sm:p-5 cartoon-card space-y-4">
+                <div class="flex items-center justify-between gap-2 bg-purple-100 border-[3px] border-slate-900 rounded-2xl p-3 shadow-[3px_3px_0px_#1e293b]">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl bg-[#facc15] w-11 h-11 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b]">🔥</span>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">פעולת שכבה מתבגרת</h2>
+                            <p class="text-xs font-bold text-slate-700">לחצו ישירות על חדר בשרטוט לשיריון או עריכה</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-1.5 text-xs font-bold">
+                        <span class="bg-[#4ade80] text-slate-900 px-2 py-0.5 rounded-lg border-2 border-slate-900 text-center">✅ <span id="free-count-teen">5</span></span>
+                        <span class="bg-[#f87171] text-white px-2 py-0.5 rounded-lg border-2 border-slate-900 text-center">🔒 <span id="booked-count-teen">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Interactive Cartoon Floor Plan (Teen) - Direct On-Map Booking -->
+                <div class="w-full overflow-x-auto pb-1">
+                    <div id="floorplan-map-teen" class="min-w-[540px] xl:min-w-0"></div>
+                </div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Booking / Edit Modal -->
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full cartoon-card overflow-hidden animate-modal-pop">
+            <!-- Modal Header -->
+            <div id="modal-header" class="p-5 border-b-[3px] border-slate-900 flex items-center justify-between bg-green-400">
+                <div>
+                    <span id="modal-badge" class="inline-block bg-white text-slate-900 text-xs font-bold px-2.5 py-0.5 rounded-full border-2 border-slate-900 mb-1">
+                        פנוי לשיבוץ
+                    </span>
+                    <h3 id="modal-room-title" class="text-2xl font-bold text-slate-900">שם החדר</h3>
+                    <p id="modal-context-subtitle" class="text-xs font-bold text-slate-800/80">יום שלישי • שכבה צעירה</p>
+                </div>
+                <button type="button" onclick="closeRoomModal()" class="w-10 h-10 bg-white rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#1e293b] font-bold text-xl flex items-center justify-center hover:bg-slate-100 active:translate-y-0.5 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- Booking Form for 2 Guides -->
+                <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-4">
+
+                    <!-- Guide 1 Section -->
+                    <div class="bg-blue-50/80 border-2 border-slate-900 rounded-2xl p-3.5 space-y-2.5 shadow-[2px_2px_0px_#1e293b]">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-blue-400 border-2 border-slate-900 inline-flex items-center justify-center text-xs">1</span>
+                                מדריך/ה 1 *
+                            </h4>
+                            <button type="button" id="clear-g1-btn" onclick="clearSingleGuide(1)" class="hidden text-xs font-bold text-red-700 bg-red-100 hover:bg-red-200 border-2 border-red-400 px-2 py-0.5 rounded-lg cursor-pointer">
+                                ✕ נקה
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">שם מלא</label>
+                                <input id="input-name-1" type="text" placeholder="למשל: נועה כהן"
+                                    class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-amber-300 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">טלפון</label>
+                                <input id="input-phone-1" type="tel" placeholder="050-1234567" dir="ltr"
+                                    class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold text-right focus:outline-none focus:ring-4 focus:ring-amber-300 bg-white">
+                            </div>
+                        </div>
+                        <div id="g1-actions" class="hidden grid grid-cols-2 gap-2 pt-1">
+                            <a id="g1-call-link" href="#" class="bg-blue-400 hover:bg-blue-300 text-slate-900 rounded-lg py-1.5 px-2 text-xs font-bold border-2 border-slate-900 flex items-center justify-center gap-1">
+                                <span>📞</span> התקשרו
+                            </a>
+                            <a id="g1-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-400 hover:bg-emerald-300 text-slate-900 rounded-lg py-1.5 px-2 text-xs font-bold border-2 border-slate-900 flex items-center justify-center gap-1">
+                                <span>💬</span> וואטסאפ
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Guide 2 Section (Optional) -->
+                    <div class="bg-amber-50/80 border-2 border-slate-900 rounded-2xl p-3.5 space-y-2.5 shadow-[2px_2px_0px_#1e293b]">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                                <span class="w-6 h-6 rounded-lg bg-amber-300 border-2 border-slate-900 inline-flex items-center justify-center text-xs">2</span>
+                                מדריך/ה 2 (אופציונלי)
+                            </h4>
+                            <button type="button" id="clear-g2-btn" onclick="clearSingleGuide(2)" class="hidden text-xs font-bold text-red-700 bg-red-100 hover:bg-red-200 border-2 border-red-400 px-2 py-0.5 rounded-lg cursor-pointer">
+                                ✕ נקה
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">שם מלא</label>
+                                <input id="input-name-2" type="text" placeholder="למשל: אורי לוי"
+                                    class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-amber-300 bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">טלפון</label>
+                                <input id="input-phone-2" type="tel" placeholder="052-7654321" dir="ltr"
+                                    class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold text-right focus:outline-none focus:ring-4 focus:ring-amber-300 bg-white">
+                            </div>
+                        </div>
+                        <div id="g2-actions" class="hidden grid grid-cols-2 gap-2 pt-1">
+                            <a id="g2-call-link" href="#" class="bg-blue-400 hover:bg-blue-300 text-slate-900 rounded-lg py-1.5 px-2 text-xs font-bold border-2 border-slate-900 flex items-center justify-center gap-1">
+                                <span>📞</span> התקשרו
+                            </a>
+                            <a id="g2-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-400 hover:bg-emerald-300 text-slate-900 rounded-lg py-1.5 px-2 text-xs font-bold border-2 border-slate-900 flex items-center justify-center gap-1">
+                                <span>💬</span> וואטסאפ
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">קבוצה / הערה (לא חובה)</label>
+                        <input id="input-note" type="text" placeholder="למשל: קבוצת שקד / פעולת פתיחה"
+                            class="w-full rounded-xl border-[3px] border-slate-900 px-3.5 py-2 font-semibold focus:outline-none focus:ring-4 focus:ring-amber-300 bg-slate-50">
+                    </div>
+
+                    <!-- Inline Error Message (no alert!) -->
+                    <div id="form-error" class="hidden text-sm font-bold text-red-700 bg-red-100 border-2 border-red-400 rounded-xl p-2.5"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                        <button id="submit-btn" type="submit" class="flex-1 cartoon-btn bg-green-400 text-slate-900 font-bold text-base py-3 px-4 rounded-2xl">
+                            שריין חדר!
+                        </button>
+                        <button id="release-btn" type="button" onclick="handleReleaseRoom()" class="hidden cartoon-btn bg-red-400 text-slate-900 font-bold text-base py-3 px-4 rounded-2xl">
+                            🗑️ שחרר חדר
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl border-2 border-amber-300 shadow-[4px_4px_0px_#f59e0b] font-bold text-sm items-center gap-2">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">הפעולה בוצעה בהצלחה!</span>
+    </div>
+
+    <!-- Firebase Config Modal -->
+    <div id="firebase-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full cartoon-card overflow-hidden animate-modal-pop">
+            <div class="p-5 border-b-[3px] border-slate-900 flex items-center justify-between bg-amber-300">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">🔥 חיבור ל-Firebase (סנכרון בין מכשירים)</h3>
+                    <p class="text-xs font-bold text-slate-800/80">הדביקו JSON של Firebase Config או מלאו שדות</p>
+                </div>
+                <button type="button" onclick="closeFirebaseConfigModal()" class="w-10 h-10 bg-white rounded-xl border-2 border-slate-900 font-bold text-xl cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleFirebaseConfigSubmit(event)" class="p-5 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Firebase Config (JSON)</label>
+                    <textarea id="firebase-json-input" rows="6" dir="ltr" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+                        class="w-full rounded-xl border-2 border-slate-900 p-3 text-xs font-mono bg-slate-50 focus:outline-none focus:ring-4 focus:ring-amber-300"></textarea>
+                </div>
+                <div id="firebase-config-error" class="hidden text-xs font-bold text-red-700 bg-red-100 border-2 border-red-400 rounded-xl p-2"></div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="submit" class="flex-1 cartoon-btn bg-green-400 text-slate-900 font-bold py-2.5 px-4 rounded-2xl text-sm">
+                        חבר וסנכרן עכשיו
+                    </button>
+                    <button type="button" onclick="clearSavedFirebaseConfig()" class="cartoon-btn bg-red-300 text-slate-900 font-bold py-2.5 px-3 rounded-2xl text-sm">
+                        נקה חיבור
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const ROOMS = [
+            { id: 'pinati', name: 'פינתי' },
+            { id: 'matbegeret', name: 'מתבגרת' },
+            { id: 'aquarium', name: 'אקווריום' },
+            { id: 'hall', name: 'אולם' }
+        ];
+
+        const CYCLES = ['young', 'teen'];
+
+        const CYCLE_LABELS = {
+            young: 'שכבה צעירה',
+            teen: 'שכבה מתבגרת'
+        };
+
+        /**
+         * Compute the next 4 upcoming activity dates (Tuesdays = 2, Fridays = 5)
+         * starting strictly from today (local midnight comparison).
+         */
+        function getUpcomingActivityDates(count = 4) {
+            const dates = [];
+            const now = new Date();
+            const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const todayIso = formatIsoDate(cursor);
+
+            while (dates.length < count) {
+                const dow = cursor.getDay(); // 0=Sun, 2=Tue, 5=Fri
+                if (dow === 2 || dow === 5) {
+                    const iso = formatIsoDate(cursor);
+                    const dd = String(cursor.getDate()).padStart(2, '0');
+                    const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+                    const dayName = dow === 2 ? 'שלישי' : 'שישי';
+                    dates.push({
+                        iso,
+                        dayName,
+                        icon: dow === 2 ? '🌞' : '🎈',
+                        displayShort: `${dd}/${mm}`,
+                        label: `${dayName}, ${dd}/${mm}`,
+                        isToday: iso === todayIso
+                    });
+                }
+                cursor.setDate(cursor.getDate() + 1);
+            }
+            return dates;
+        }
+
+        function formatIsoDate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        // Dynamic rolling 2-week dates
+        const DATES_STORAGE_KEY = 'noal_pardes_hanna_dates_v1';
+        let upcomingDates = loadCustomDates() || getUpcomingActivityDates(4);
+        const STORAGE_KEY = 'noal_pardes_hanna_rooms_v3';
+        const LOGO_STORAGE_KEY = 'noal_pardes_hanna_logo_v1';
+        const FIREBASE_CONFIG_KEY = 'noal_pardes_hanna_firebase_cfg_v1';
+
+        // App State
+        let currentDateIso = upcomingDates[0].iso;
+        let activeRoomId = null;
+        let activeCycle = null;
+        let bookingsMap = {}; // keyed by `${dateIso}_${cycle}_${roomId}`
+        let isAdminMode = false;
+
+        // Cloud realtime sync state
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ken-pardes-hanna-rooms';
+        let db = null;
+        let currentUser = null;
+        let cloudEnabled = false;
+        let unsubscribeState = null;
+        let unsubscribeBookings = null;
+        let isApplyingRemoteUpdate = false;
+
+        function getStateDocRef() {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'ken_state', 'config');
+        }
+
+        function getBookingDocRef(key) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'room_bookings', key);
+        }
+
+        function buildDateMeta(isoStr) {
+            const parts = (isoStr || '').split('-').map(Number);
+            if (parts.length !== 3 || parts.some(isNaN)) return null;
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            if (isNaN(d.getTime())) return null;
+            const now = new Date();
+            const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const iso = formatIsoDate(d);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dow = d.getDay();
+            const dayName = dow === 2 ? 'שלישי' : (dow === 5 ? 'שישי' : d.toLocaleDateString('he-IL', { weekday: 'long' }));
+            return {
+                iso,
+                dayName,
+                icon: dow === 2 ? '🌞' : (dow === 5 ? '🎈' : '📌'),
+                displayShort: `${dd}/${mm}`,
+                label: `${dayName}, ${dd}/${mm}`,
+                isToday: iso === formatIsoDate(todayMidnight)
+            };
+        }
+
+        function loadCustomDates() {
+            try {
+                const raw = localStorage.getItem(DATES_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length !== 4) return null;
+                const now = new Date();
+                const todayIso = formatIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+                const valid = parsed.map(buildDateMeta).filter(Boolean);
+                if (valid.length !== 4 || valid.some(d => d.iso < todayIso)) return null;
+                return valid;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveCustomDates() {
+            try {
+                localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(upcomingDates.map(d => d.iso)));
+            } catch (e) {
+                console.warn('Could not save custom dates:', e);
+            }
+            if (cloudEnabled && currentUser && !isApplyingRemoteUpdate) {
+                setDoc(getStateDocRef(), {
+                    customDatesIso: upcomingDates.map(d => d.iso),
+                    updatedAt: Date.now()
+                }, { merge: true }).catch((err) => {
+                    console.warn('Cloud date sync failed:', err);
+                });
+            }
+        }
+
+        window.toggleAdminMode = function() {
+            isAdminMode = !isAdminMode;
+            const panel = document.getElementById('admin-panel');
+            const btn = document.getElementById('admin-toggle-btn');
+            const txt = document.getElementById('admin-toggle-text');
+            if (isAdminMode) {
+                panel.classList.remove('hidden');
+                btn.classList.add('bg-red-400');
+                btn.classList.remove('bg-amber-300');
+                txt.textContent = 'מצב מנהל: פעיל';
+                renderAdminPanel();
+            } else {
+                panel.classList.add('hidden');
+                btn.classList.remove('bg-red-400');
+                btn.classList.add('bg-amber-300');
+                txt.textContent = 'מצב מנהל: כבוי';
+            }
+        };
+
+        window.updateAdminDate = function(index, newIso) {
+            const errEl = document.getElementById('admin-date-error');
+            const meta = buildDateMeta(newIso);
+            if (!meta) {
+                errEl.textContent = 'תאריך לא תקין.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            const oldIso = upcomingDates[index].iso;
+            if (oldIso !== meta.iso) {
+                CYCLES.forEach((cycle) => {
+                    ROOMS.forEach((room) => {
+                        const oldKey = getBookingKey(oldIso, cycle, room.id);
+                        const newKey = getBookingKey(meta.iso, cycle, room.id);
+                        if (bookingsMap[oldKey] && !bookingsMap[newKey]) {
+                            const moved = { ...bookingsMap[oldKey], date: meta.iso, updatedAt: Date.now() };
+                            bookingsMap[newKey] = moved;
+                            delete bookingsMap[oldKey];
+                            syncBookingToCloud(newKey, moved);
+                            deleteBookingFromCloud(oldKey);
+                        }
+                    });
+                });
+                saveBookings();
+                if (currentDateIso === oldIso) {
+                    currentDateIso = meta.iso;
+                }
+            }
+            upcomingDates[index] = meta;
+            saveCustomDates();
+            errEl.classList.add('hidden');
+            renderAll();
+            showToast(`תאריך ${index + 1} עודכן ל-${meta.label}`);
+        };
+
+        window.resetDatesToAuto = function() {
+            try {
+                localStorage.removeItem(DATES_STORAGE_KEY);
+            } catch (e) {}
+            upcomingDates = getUpcomingActivityDates(4);
+            currentDateIso = upcomingDates[0].iso;
+            if (cloudEnabled && currentUser) {
+                setDoc(getStateDocRef(), {
+                    customDatesIso: null,
+                    updatedAt: Date.now()
+                }, { merge: true }).catch((err) => console.warn(err));
+            }
+            document.getElementById('admin-date-error').classList.add('hidden');
+            renderAll();
+            showToast('התאריכים אופסו לימי שלישי ושישי האוטומטיים');
+        };
+
+        window.adminSwapGuides = function(cycle, roomId) {
+            const key = getBookingKey(currentDateIso, cycle, roomId);
+            const booking = bookingsMap[key];
+            if (!booking) return;
+            const guides = getGuidesFromBooking(booking);
+            if (guides.length < 2) return;
+            booking.guides = [guides[1], guides[0]];
+            booking.updatedAt = Date.now();
+            saveBookings();
+            syncBookingToCloud(key, booking);
+            renderAll();
+            showToast('סדר המדריכים הוחלף');
+        };
+
+        window.adminClearRoom = function(cycle, roomId) {
+            const key = getBookingKey(currentDateIso, cycle, roomId);
+            if (!bookingsMap[key]) return;
+            delete bookingsMap[key];
+            saveBookings();
+            deleteBookingFromCloud(key);
+            renderAll();
+            showToast('החדר פונה על ידי מנהל', '🟢');
+        };
+
+        window.clearAllBookingsForCurrentDate = function() {
+            let removed = 0;
+            CYCLES.forEach((cycle) => {
+                ROOMS.forEach((room) => {
+                    const key = getBookingKey(currentDateIso, cycle, room.id);
+                    if (bookingsMap[key]) {
+                        delete bookingsMap[key];
+                        deleteBookingFromCloud(key);
+                        removed++;
+                    }
+                });
+            });
+            saveBookings();
+            renderAll();
+            showToast(removed ? `פונו ${removed} חדרים ביום הנבחר` : 'אין חדרים תפוסים ביום זה', '🟢');
+        };
+
+        function renderAdminPanel() {
+            if (!isAdminMode) return;
+            const datesGrid = document.getElementById('admin-dates-grid');
+            datesGrid.innerHTML = upcomingDates.map((d, idx) => `
+                <div class="bg-white border-2 border-slate-900 rounded-2xl p-3 space-y-1.5 shadow-[2px_2px_0px_#1e293b]">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                        <span>משבצת ${idx + 1}</span>
+                        <span>${d.dayName}</span>
+                    </div>
+                    <input type="date" value="${d.iso}" onchange="updateAdminDate(${idx}, this.value)"
+                        class="w-full rounded-xl border-2 border-slate-900 px-2.5 py-1.5 text-sm font-bold bg-slate-50">
+                </div>
+            `).join('');
+
+            const listEl = document.getElementById('admin-bookings-list');
+            const rows = [];
+            CYCLES.forEach((cycle) => {
+                ROOMS.forEach((room) => {
+                    const key = getBookingKey(currentDateIso, cycle, room.id);
+                    const booking = bookingsMap[key];
+                    const guides = getGuidesFromBooking(booking);
+                    if (guides.length === 0) return;
+                    const namesText = guides.map((g, i) => `${i + 1}. ${escapeHtml(g.name)}`).join(' | ');
+                    rows.push(`
+                        <div class="bg-white border-2 border-slate-900 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-[2px_2px_0px_#1e293b]">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-500">${CYCLE_LABELS[cycle]} • ${room.name} (${guides.length}/2)</div>
+                                <div class="text-sm font-bold text-slate-900 truncate">${namesText}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openRoomModal('${room.id}', '${cycle}')" title="עריכה / החלפת שמות"
+                                    class="bg-amber-300 hover:bg-amber-200 border-2 border-slate-900 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer">✏️</button>
+                                ${guides.length === 2 ? `
+                                    <button type="button" onclick="adminSwapGuides('${cycle}', '${room.id}')" title="החלף סדר מדריכים"
+                                        class="bg-blue-200 hover:bg-blue-300 border-2 border-slate-900 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer">⇄</button>
+                                ` : ''}
+                                <button type="button" onclick="adminClearRoom('${cycle}', '${room.id}')" title="פנה חדר"
+                                    class="bg-red-400 hover:bg-red-300 border-2 border-slate-900 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer">🗑️</button>
+                            </div>
+                        </div>
+                    `);
+                });
+            });
+
+            listEl.innerHTML = rows.length
+                ? rows.join('')
+                : '<div class="col-span-full bg-white border-2 border-dashed border-slate-400 rounded-2xl p-4 text-center text-sm font-bold text-slate-600">אין הרשמות פעילות לתאריך הנבחר.</div>';
+        }
+
+        function loadLogo() {
+            try {
+                const dataUrl = localStorage.getItem(LOGO_STORAGE_KEY);
+                if (dataUrl) {
+                    applyLogoImage(dataUrl);
+                }
+            } catch (e) {
+                console.warn('Could not load logo:', e);
+            }
+        }
+
+        function applyLogoImage(dataUrl) {
+            const img = document.getElementById('ken-logo-img');
+            const placeholder = document.getElementById('ken-logo-placeholder');
+            if (img && placeholder) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+            }
+        }
+
+        window.handleLogoUpload = function(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                applyLogoImage(dataUrl);
+                try {
+                    localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+                    showToast('לוגו הקן נשמר בהצלחה! 🎉');
+                } catch (err) {
+                    showToast('הלוגו הוצג (גדול מדי לשמירה קבועה)', '⚠️');
+                }
+            };
+            reader.readAsDataURL(file);
+        };
+
+        /**
+         * Normalize legacy single-guide or new two-guide booking structure.
+         */
+        function getGuidesFromBooking(booking) {
+            if (!booking) return [];
+            if (Array.isArray(booking.guides)) {
+                return booking.guides.filter(g => g && g.name);
+            }
+            if (booking.name) {
+                return [{ name: booking.name, phone: booking.phone || '' }];
+            }
+            return [];
+        }
+
+        function loadBookings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    bookingsMap = JSON.parse(raw);
+                    return;
+                }
+            } catch (e) {
+                console.warn('Could not read localStorage:', e);
+            }
+
+            // Realistic Hebrew demo bookings on the first upcoming date (1-guide & 2-guide examples)
+            const d0 = upcomingDates[0].iso;
+            bookingsMap = {
+                [`${d0}_young_mevoa`]: {
+                    date: d0,
+                    cycle: 'young',
+                    roomId: 'mevoa',
+                    guides: [
+                        { name: 'נועה כהן', phone: '050-1234567' },
+                        { name: 'יובל שפירא', phone: '052-3344556' }
+                    ],
+                    note: 'קבוצת שקד • פעולת פתיחה',
+                    updatedAt: Date.now()
+                },
+                [`${d0}_young_aquarium`]: {
+                    date: d0,
+                    cycle: 'young',
+                    roomId: 'aquarium',
+                    guides: [
+                        { name: 'יונתן לוי', phone: '052-7654321' }
+                    ],
+                    note: 'כיתה ה׳ • יצירה',
+                    updatedAt: Date.now()
+                },
+                [`${d0}_teen_matbegeret`]: {
+                    date: d0,
+                    cycle: 'teen',
+                    roomId: 'matbegeret',
+                    guides: [
+                        { name: 'תמר אברהם', phone: '054-9876543' },
+                        { name: 'עידו גולן', phone: '058-1122334' }
+                    ],
+                    note: 'שכבת י׳ • ישיבת צוות',
+                    updatedAt: Date.now()
+                },
+                [`${d0}_teen_hall`]: {
+                    date: d0,
+                    cycle: 'teen',
+                    roomId: 'hall',
+                    guides: [
+                        { name: 'איתי מזרחי', phone: '053-2468135' }
+                    ],
+                    note: 'פעולת שכבה',
+                    updatedAt: Date.now()
+                }
+            };
+            saveBookings();
+        }
+
+        function saveBookings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(bookingsMap));
+            } catch (e) {
+                console.warn('Could not save localStorage:', e);
+            }
+        }
+
+        function syncBookingToCloud(key, booking) {
+            if (!cloudEnabled || !currentUser || isApplyingRemoteUpdate) return;
+            setDoc(getBookingDocRef(key), booking).catch((err) => {
+                console.warn('Cloud booking write failed:', err);
+                setSyncStatus('local', 'שגיאת סנכרון — נשמר מקומית');
+            });
+        }
+
+        function deleteBookingFromCloud(key) {
+            if (!cloudEnabled || !currentUser || isApplyingRemoteUpdate) return;
+            deleteDoc(getBookingDocRef(key)).catch((err) => {
+                console.warn('Cloud booking delete failed:', err);
+            });
+        }
+
+        function setSyncStatus(mode, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-text');
+            label.textContent = text;
+            dot.className = 'w-2.5 h-2.5 rounded-full';
+            if (mode === 'live') {
+                dot.classList.add('bg-green-500');
+            } else {
+                dot.classList.add('bg-amber-400');
+            }
+        }
+
+        function getBookingKey(dateIso, cycle, roomId) {
+            return `${dateIso}_${cycle}_${roomId}`;
+        }
+
+        function getCurrentDateObj() {
+            return upcomingDates.find(d => d.iso === currentDateIso) || upcomingDates[0];
+        }
+
+        function sanitizePhoneForWhatsApp(phone) {
+            const digits = (phone || '').replace(/\D/g, '');
+            if (digits.startsWith('0')) {
+                return '972' + digits.slice(1);
+            }
+            return digits;
+        }
+
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast || !toastIcon || !toastMsg) return;
+
+            toastIcon.textContent = icon;
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
+        }
+
+        function renderDateTabs() {
+            const container = document.getElementById('date-tabs');
+            if (!container) return;
+
+            container.innerHTML = upcomingDates.map((d) => {
+                const isActive = d.iso === currentDateIso;
+                return `
+                    <button type="button" onclick="selectDate('${d.iso}')"
+                        class="cartoon-btn rounded-2xl p-3 text-right flex flex-col justify-between gap-1 ${
+                            isActive
+                                ? 'bg-[#facc15] text-slate-900 cartoon-btn-active'
+                                : 'bg-slate-50 hover:bg-amber-50 text-slate-800'
+                        }">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-base sm:text-lg font-bold">${d.icon} ${d.dayName}</span>
+                            ${d.isToday
+                                ? '<span class="text-[10px] font-bold bg-red-500 text-white px-2 py-0.5 rounded-full border border-slate-900">היום!</span>'
+                                : ''}
+                        </div>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-700">${d.displayShort}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectDate = function(dateIso) {
+            currentDateIso = dateIso;
+            renderAll();
+        };
+
+        function buildRoomCardHtml(room, cycle, dateObj) {
+            const key = getBookingKey(dateObj.iso, cycle, room.id);
+            const booking = bookingsMap[key];
+            const guides = getGuidesFromBooking(booking);
+            const count = guides.length;
+            const isBooked = count > 0;
+
+            const guidesHtml = guides.map((g, idx) => {
+                const waNum = sanitizePhoneForWhatsApp(g.phone);
+                const waText = encodeURIComponent(`היי ${g.name}, לגבי "${room.name}" ב${dateObj.label} (${CYCLE_LABELS[cycle]}) בקן פרדס חנה:`);
+                return `
+                    <div class="bg-white/95 rounded-xl p-1.5 border-2 border-slate-900 shadow-[1px_1px_0px_#1e293b] space-y-1">
+                        <div class="flex items-center justify-between gap-1 leading-tight">
+                            <span class="font-bold text-slate-900 text-[11px] truncate">${idx + 1}. ${escapeHtml(g.name)}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-semibold text-slate-700 text-[10px]" dir="ltr">${escapeHtml(g.phone)}</span>
+                            <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                                <a href="tel:${escapeHtml(g.phone)}" title="חיוג" class="bg-blue-400 hover:bg-blue-300 text-slate-900 w-5 h-5 rounded-md border border-slate-900 flex items-center justify-center text-[10px]">📞</a>
+                                <a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener noreferrer" title="וואטסאפ" class="bg-emerald-400 hover:bg-emerald-300 text-slate-900 w-5 h-5 rounded-md border border-slate-900 flex items-center justify-center text-[10px]">💬</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const slotPrompt = count === 0
+                ? `<div class="bg-white/70 rounded-xl py-2 px-1.5 border-2 border-dashed border-slate-800 text-center font-bold text-slate-800 text-[11px]">
+                        פנוי — לחץ לשריון
+                   </div>`
+                : (count === 1
+                    ? `<div class="bg-white/60 rounded-lg py-1 px-1.5 border border-dashed border-slate-800 text-center font-bold text-slate-800 text-[10px]">
+                            + הוסף מדריך 2
+                       </div>`
+                    : '');
+
+            return `
+                <div onclick="openRoomModal('${room.id}', '${cycle}')"
+                    class="h-full w-full rounded-2xl p-2.5 border-[3px] border-slate-900 shadow-[4px_4px_0px_#1e293b] cursor-pointer flex flex-col justify-between gap-1.5 transition-transform hover:-translate-y-0.5 active:translate-y-0.5 ${
+                        isBooked ? 'bg-[#f87171]' : 'bg-[#4ade80]'
+                    }">
+                    <!-- Room Header: Name ONLY + Status Badge -->
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-sm sm:text-base font-bold text-slate-900 leading-none truncate">${room.name}</span>
+                        <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-slate-900 ${
+                            isBooked ? 'bg-red-600 text-white' : 'bg-white text-slate-900'
+                        }">
+                            ${count}/2
+                        </span>
+                    </div>
+
+                    <!-- Direct On-Map Guide Details -->
+                    <div class="space-y-1 flex-1 flex flex-col justify-center">
+                        ${guidesHtml}
+                        ${slotPrompt}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPanel(cycle, dateObj) {
+            let freeCount = 0;
+            let bookedCount = 0;
+
+            ROOMS.forEach((room) => {
+                const key = getBookingKey(dateObj.iso, cycle, room.id);
+                const guides = getGuidesFromBooking(bookingsMap[key]);
+                if (guides.length > 0) bookedCount++;
+                else freeCount++;
+            });
+
+            const rPinati = ROOMS.find(r => r.id === 'pinati');
+            const rMatbegeret = ROOMS.find(r => r.id === 'matbegeret');
+            const rMevoa = ROOMS.find(r => r.id === 'mevoa');
+            const rAquarium = ROOMS.find(r => r.id === 'aquarium');
+            const rHall = ROOMS.find(r => r.id === 'hall');
+
+            const mapContainer = document.getElementById(`floorplan-map-${cycle}`);
+            mapContainer.innerHTML = `
+                <div class="relative bg-[#fef9c3] border-4 border-slate-900 rounded-3xl p-4 sm:p-5 shadow-[4px_4px_0px_#1e293b]" dir="ltr">
+                    <!-- שורה עליונה: פינתי (שמאל) ומתבגרת (מעל מבואה), מופרדים בקיר -->
+                    <div class="grid grid-cols-12 gap-0 items-stretch">
+                        <!-- פינתי: משמאל, מחובר למבואה בלבד -->
+                        <div class="col-span-4 relative min-h-[155px]">
+                            ${buildRoomCardHtml(rPinati, cycle, dateObj)}
+                            <!-- דלת: פינתי <-> מבואה (מוזזת ימינה אל הקיר המשותף עם המבואה) -->
+                            <div class="hidden sm:block absolute left-[68%] -translate-x-1/2 -bottom-[3px] w-12 h-2.5 bg-[#fef08a] border-2 border-slate-900 rounded-sm z-20 pointer-events-none"></div>
+                        </div>
+
+                        <!-- מתבגרת: מעל מבואה, מופרד בקיר מפינתי -->
+                        <div class="col-span-4 relative min-h-[155px] -ml-[3px]">
+                            ${buildRoomCardHtml(rMatbegeret, cycle, dateObj)}
+                            <!-- דלת: מתבגרת <-> מבואה -->
+                            <div class="hidden sm:block absolute left-1/2 -translate-x-1/2 -bottom-[3px] w-12 h-2.5 bg-[#fef08a] border-2 border-slate-900 rounded-sm z-20 pointer-events-none"></div>
+                        </div>
+
+                        <!-- רווח מימין לשורה העליונה -->
+                        <div class="col-span-4"></div>
+                    </div>
+
+                    <!-- שורה אמצעית: מבואה (מרכז) ואקווריום (ימין) -->
+                    <div class="grid grid-cols-12 gap-0 items-stretch -mt-[3px]">
+                        <!-- רווח משמאל למבואה -->
+                        <div class="col-span-2"></div>
+
+                        <!-- מבואה (מעבר ללא אפשרות שריון לפעולה) -->
+                        <div class="col-span-6 relative min-h-[195px]">
+                            <div class="h-full w-full rounded-2xl p-3 border-[3px] border-dashed border-slate-900 bg-slate-100/90 shadow-[3px_3px_0px_#1e293b] flex flex-col items-center justify-center text-center gap-1 select-none">
+                                <span class="text-base sm:text-lg font-bold text-slate-800">מבואה</span>
+                            </div>
+                            <!-- דלת: מבואה <-> אקווריום -->
+                            <div class="hidden sm:block absolute -right-[3px] top-1/2 -translate-y-1/2 w-2.5 h-12 bg-[#fef08a] border-2 border-slate-900 rounded-sm z-20 pointer-events-none"></div>
+                            <!-- יציאה תחתונה של מבואה -->
+                            <div class="hidden sm:block absolute left-1/2 -translate-x-1/2 -bottom-[3px] w-14 h-2.5 bg-[#38bdf8] border-2 border-slate-900 rounded-sm z-20 pointer-events-none"></div>
+                        </div>
+
+                        <!-- אקווריום: בצד ימין -->
+                        <div class="col-span-4 relative min-h-[195px] -ml-[3px]">
+                            ${buildRoomCardHtml(rAquarium, cycle, dateObj)}
+                        </div>
+                    </div>
+
+                    <!-- רווח נקי בין המבואה לאולם -->
+                    <div class="h-11"></div>
+
+                    <!-- אולם למטה -->
+                    <div class="grid grid-cols-12">
+                        <div class="col-span-2"></div>
+                        <div class="col-span-8 relative min-h-[155px]">
+                            <div class="hidden sm:block absolute left-1/2 -translate-x-1/2 -top-[3px] w-14 h-2.5 bg-[#38bdf8] border-2 border-slate-900 rounded-sm z-20 pointer-events-none"></div>
+                            ${buildRoomCardHtml(rHall, cycle, dateObj)}
+                        </div>
+                        <div class="col-span-2"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById(`free-count-${cycle}`).textContent = freeCount;
+            document.getElementById(`booked-count-${cycle}`).textContent = bookedCount;
+
+            return { freeCount, bookedCount };
+        }
+
+        function renderAll() {
+            const dateObj = getCurrentDateObj();
+            renderDateTabs();
+
+            document.getElementById('current-selection-label').textContent =
+                `יום ${dateObj.label}${dateObj.isToday ? ' (היום!)' : ''} • צעירה + מתבגרת`;
+
+            let totalFree = 0;
+            let totalBooked = 0;
+
+            CYCLES.forEach((cycle) => {
+                const counts = renderPanel(cycle, dateObj);
+                totalFree += counts.freeCount;
+                totalBooked += counts.bookedCount;
+            });
+
+            document.getElementById('free-count').textContent = totalFree;
+            document.getElementById('booked-count').textContent = totalBooked;
+            renderAdminPanel();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        window.openRoomModal = function(roomId, cycle) {
+            activeRoomId = roomId;
+            activeCycle = cycle;
+            const room = ROOMS.find(r => r.id === roomId);
+            if (!room || !activeCycle) return;
+
+            const dateObj = getCurrentDateObj();
+            const key = getBookingKey(dateObj.iso, activeCycle, roomId);
+            const booking = bookingsMap[key];
+            const guides = getGuidesFromBooking(booking);
+            const isBooked = guides.length > 0;
+
+            const header = document.getElementById('modal-header');
+            header.className = `p-5 border-b-[3px] border-slate-900 flex items-center justify-between ${
+                isBooked ? 'bg-red-400' : 'bg-green-400'
+            }`;
+
+            document.getElementById('modal-badge').textContent = isBooked ? `🔒 תפוס (${guides.length}/2)` : '✅ פנוי לשיבוץ (0/2)';
+            document.getElementById('modal-room-title').textContent = `${room.icon} ${room.name}`;
+            document.getElementById('modal-context-subtitle').textContent =
+                `קן פרדס חנה • יום ${dateObj.label} • ${CYCLE_LABELS[activeCycle]}`;
+
+            const g1 = guides[0] || { name: '', phone: '' };
+            const g2 = guides[1] || { name: '', phone: '' };
+
+            document.getElementById('input-name-1').value = g1.name;
+            document.getElementById('input-phone-1').value = g1.phone;
+            document.getElementById('input-name-2').value = g2.name;
+            document.getElementById('input-phone-2').value = g2.phone;
+            document.getElementById('input-note').value = booking ? (booking.note || '') : '';
+            document.getElementById('form-error').classList.add('hidden');
+
+            // Guide 1 quick actions
+            const g1Actions = document.getElementById('g1-actions');
+            const clearG1Btn = document.getElementById('clear-g1-btn');
+            if (g1.name) {
+                g1Actions.classList.remove('hidden');
+                clearG1Btn.classList.remove('hidden');
+                document.getElementById('g1-call-link').href = `tel:${g1.phone}`;
+                const waText1 = encodeURIComponent(`היי ${g1.name}, לגבי "${room.name}" ב${dateObj.label} (${CYCLE_LABELS[activeCycle]}) בקן פרדס חנה:`);
+                document.getElementById('g1-wa-link').href = `https://wa.me/${sanitizePhoneForWhatsApp(g1.phone)}?text=${waText1}`;
+            } else {
+                g1Actions.classList.add('hidden');
+                clearG1Btn.classList.add('hidden');
+            }
+
+            // Guide 2 quick actions
+            const g2Actions = document.getElementById('g2-actions');
+            const clearG2Btn = document.getElementById('clear-g2-btn');
+            if (g2.name) {
+                g2Actions.classList.remove('hidden');
+                clearG2Btn.classList.remove('hidden');
+                document.getElementById('g2-call-link').href = `tel:${g2.phone}`;
+                const waText2 = encodeURIComponent(`היי ${g2.name}, לגבי "${room.name}" ב${dateObj.label} (${CYCLE_LABELS[activeCycle]}) בקן פרדס חנה:`);
+                document.getElementById('g2-wa-link').href = `https://wa.me/${sanitizePhoneForWhatsApp(g2.phone)}?text=${waText2}`;
+            } else {
+                g2Actions.classList.add('hidden');
+                clearG2Btn.classList.add('hidden');
+            }
+
+            const releaseBtn = document.getElementById('release-btn');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (isBooked) {
+                releaseBtn.classList.remove('hidden');
+                submitBtn.textContent = '💾 שמור עדכון';
+                submitBtn.className = 'flex-1 cartoon-btn bg-amber-300 text-slate-900 font-bold text-base py-3 px-4 rounded-2xl';
+            } else {
+                releaseBtn.classList.add('hidden');
+                submitBtn.textContent = 'שריין חדר!';
+                submitBtn.className = 'flex-1 cartoon-btn bg-green-400 text-slate-900 font-bold text-base py-3 px-4 rounded-2xl';
+            }
+
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.clearSingleGuide = function(slot) {
+            if (!activeRoomId || !activeCycle) return;
+            const key = getBookingKey(currentDateIso, activeCycle, activeRoomId);
+            const booking = bookingsMap[key];
+            if (!booking) return;
+
+            const guides = getGuidesFromBooking(booking);
+            guides.splice(slot - 1, 1);
+
+            if (guides.length === 0) {
+                delete bookingsMap[key];
+                deleteBookingFromCloud(key);
+            } else {
+                bookingsMap[key].guides = guides;
+                bookingsMap[key].updatedAt = Date.now();
+                syncBookingToCloud(key, bookingsMap[key]);
+            }
+
+            saveBookings();
+            renderAll();
+            openRoomModal(activeRoomId, activeCycle);
+            showToast(`מדריך/ה ${slot} הוסר מהחדר`, '🟢');
+        };
+
+        window.closeRoomModal = function() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeRoomId = null;
+            activeCycle = null;
+        };
+
+        window.handleBookingSubmit = function(e) {
+            e.preventDefault();
+            if (!activeRoomId || !activeCycle) return;
+
+            const name1 = document.getElementById('input-name-1').value.trim();
+            const phone1 = document.getElementById('input-phone-1').value.trim();
+            const name2 = document.getElementById('input-name-2').value.trim();
+            const phone2 = document.getElementById('input-phone-2').value.trim();
+            const note = document.getElementById('input-note').value.trim();
+            const errorEl = document.getElementById('form-error');
+
+            const guides = [];
+            if (name1) guides.push({ name: name1, phone: phone1 });
+            if (name2) guides.push({ name: name2, phone: phone2 });
+
+            if (guides.length === 0) {
+                errorEl.textContent = 'יש למלא לפחות שם וטלפון של מדריך/ה אחד.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            if (guides.some(g => !g.phone)) {
+                errorEl.textContent = 'יש למלא מספר טלפון עבור כל מדריך/ה שנרשם.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            const key = getBookingKey(currentDateIso, activeCycle, activeRoomId);
+            bookingsMap[key] = {
+                date: currentDateIso,
+                cycle: activeCycle,
+                roomId: activeRoomId,
+                guides,
+                note,
+                updatedAt: Date.now()
+            };
+
+            saveBookings();
+            syncBookingToCloud(key, bookingsMap[key]);
+            renderAll();
+            closeRoomModal();
+            showToast('החדר שוריין בהצלחה! 🎉');
+        };
+
+        window.handleReleaseRoom = function() {
+            if (!activeRoomId || !activeCycle) return;
+            const key = getBookingKey(currentDateIso, activeCycle, activeRoomId);
+            delete bookingsMap[key];
+            saveBookings();
+            deleteBookingFromCloud(key);
+            renderAll();
+            closeRoomModal();
+            showToast('החדר שוחרר וחזר להיות פנוי!', '🟢');
+        };
+
+        async function initRealtimeSync() {
+            let firebaseConfig = null;
+
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    firebaseConfig = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                } catch (e) {
+                    console.warn('Invalid injected __firebase_config:', e);
+                }
+            }
+
+            if (!firebaseConfig) {
+                try {
+                    const savedCfg = localStorage.getItem(FIREBASE_CONFIG_KEY);
+                    if (savedCfg) firebaseConfig = JSON.parse(savedCfg);
+                } catch (e) {
+                    console.warn('Invalid saved Firebase config:', e);
+                }
+            }
+
+            if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                cloudEnabled = false;
+                setSyncStatus('local', 'מצב מקומי (לחצו "הגדרות Firebase")');
+                return;
+            }
+
+            try {
+                const appName = `ken-sync-${firebaseConfig.projectId}`;
+                const app = initializeApp(firebaseConfig, appName);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    setSyncStatus('local', 'מצב מקומי');
+                    return;
+                }
+
+                cloudEnabled = true;
+                setSyncStatus('live', 'מסונכרן בזמן אמת (Firebase)');
+
+                // Listen to shared date config
+                if (unsubscribeState) unsubscribeState();
+                unsubscribeState = onSnapshot(getStateDocRef(), (snap) => {
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    if (!Array.isArray(data.customDatesIso) || data.customDatesIso.length !== 4) return;
+                    const valid = data.customDatesIso.map(buildDateMeta).filter(Boolean);
+                    if (valid.length !== 4) return;
+
+                    isApplyingRemoteUpdate = true;
+                    upcomingDates = valid;
+                    try {
+                        localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(valid.map(d => d.iso)));
+                    } catch (e) {}
+                    if (!upcomingDates.some(d => d.iso === currentDateIso)) {
+                        currentDateIso = upcomingDates[0].iso;
+                    }
+                    renderAll();
+                    isApplyingRemoteUpdate = false;
+                }, (err) => {
+                    console.warn('State listener error:', err);
+                });
+
+                // Listen to all room booking docs under public collection
+                const { collection } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                const bookingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'room_bookings');
+
+                if (unsubscribeBookings) unsubscribeBookings();
+                unsubscribeBookings = onSnapshot(bookingsCol, (snapshot) => {
+                    isApplyingRemoteUpdate = true;
+                    const nextMap = {};
+                    snapshot.forEach((docSnap) => {
+                        nextMap[docSnap.id] = docSnap.data();
+                    });
+                    // Seed cloud once if completely empty and local had bookings
+                    if (snapshot.empty && Object.keys(bookingsMap).length > 0) {
+                        Object.entries(bookingsMap).forEach(([k, v]) => {
+                            setDoc(getBookingDocRef(k), v).catch(() => {});
+                        });
+                    } else {
+                        bookingsMap = nextMap;
+                        saveBookings();
+                    }
+                    renderAll();
+                    isApplyingRemoteUpdate = false;
+                    setSyncStatus('live', 'מסונכרן בזמן אמת');
+                }, (err) => {
+                    console.warn('Bookings listener error:', err);
+                    setSyncStatus('local', 'נשמר מקומית (שגיאת רשת)');
+                });
+            } catch (err) {
+                console.warn('Realtime sync init failed:', err);
+                cloudEnabled = false;
+                setSyncStatus('local', 'מצב מקומי (בדקו הגדרות Firebase)');
+            }
+        }
+
+        window.openFirebaseConfigModal = function() {
+            const modal = document.getElementById('firebase-modal');
+            const input = document.getElementById('firebase-json-input');
+            const errEl = document.getElementById('firebase-config-error');
+            errEl.classList.add('hidden');
+            try {
+                input.value = localStorage.getItem(FIREBASE_CONFIG_KEY) || '';
+            } catch (e) {
+                input.value = '';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeFirebaseConfigModal = function() {
+            const modal = document.getElementById('firebase-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.handleFirebaseConfigSubmit = async function(e) {
+            e.preventDefault();
+            const raw = document.getElementById('firebase-json-input').value.trim();
+            const errEl = document.getElementById('firebase-config-error');
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                    throw new Error('חסרים apiKey או projectId');
+                }
+                localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(parsed));
+                errEl.classList.add('hidden');
+                closeFirebaseConfigModal();
+                setSyncStatus('local', 'מתחבר ל-Firebase...');
+                await initRealtimeSync();
+                if (cloudEnabled) {
+                    showToast('חובר ל-Firebase בהצלחה! 🔥');
+                }
+            } catch (err) {
+                errEl.textContent = 'JSON לא תקין או חסרים שדות חובה (apiKey, projectId).';
+                errEl.classList.remove('hidden');
+            }
+        };
+
+        window.clearSavedFirebaseConfig = function() {
+            try {
+                localStorage.removeItem(FIREBASE_CONFIG_KEY);
+            } catch (e) {}
+            if (unsubscribeState) unsubscribeState();
+            if (unsubscribeBookings) unsubscribeBookings();
+            cloudEnabled = false;
+            closeFirebaseConfigModal();
+            setSyncStatus('local', 'מצב מקומי (ללא Firebase)');
+            showToast('חיבור Firebase הוסר', 'ℹ️');
+        };
+
+        // Close modal when clicking backdrop
+        document.getElementById('booking-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'booking-modal') {
+                closeRoomModal();
+            }
+        });
+        document.getElementById('firebase-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'firebase-modal') {
+                closeFirebaseConfigModal();
+            }
+        });
+
+        // Boot
+        loadLogo();
+        loadBookings();
+        setSyncStatus('local', 'מתחבר לסנכרון...');
+        renderAll();
+        initRealtimeSync();
+    </script>
+</body>
+</html>
