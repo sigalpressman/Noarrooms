@@ -116,10 +116,9 @@
                         <span>📋</span>
                         <span>השריונים שלי</span>
                     </button>
-                    <button type="button" id="admin-toggle-btn" onclick="toggleAdminMode()"
-                        class="cartoon-btn bg-amber-300 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                    <button type="button" id="admin-toggle-btn" onclick="toggleAdminMode()" title="מצב מנהל: כבוי" aria-label="מצב מנהל: כבוי"
+                        class="cartoon-btn bg-amber-300 text-slate-900 px-2.5 py-1.5 rounded-xl text-base font-bold flex items-center justify-center">
                         <span>🛡️</span>
-                        <span id="admin-toggle-text">מצב מנהל: כבוי</span>
                     </button>
                     <div id="sync-status" class="bg-white text-slate-800 px-3 py-1.5 rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#1e293b] text-xs font-bold flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
@@ -284,6 +283,13 @@
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1">קבוצה / הערה (לא חובה)</label>
                         <input id="input-note" type="text" placeholder="למשל: קבוצת שקד / פעולת פתיחה" class="w-full rounded-xl border-[3px] border-slate-900 px-3.5 py-2 font-semibold bg-slate-50">
+                    </div>
+
+                    <div id="guide-pin-container" class="bg-purple-50/80 border-2 border-slate-900 rounded-2xl p-3.5 space-y-2">
+                        <label id="guide-pin-label" class="block text-sm font-bold text-slate-900">🔐 קוד אישי (4 ספרות) לביטול המשמרת</label>
+                        <input id="input-pin" type="password" inputmode="numeric" maxlength="4" placeholder="למשל: 1234"
+                            class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-bold tracking-widest text-center bg-white">
+                        <p id="guide-pin-hint" class="text-[11px] font-semibold text-slate-600">הקוד לא מוצג לאחרים וישמש רק אתכם אם תרצו לבטל את השריון.</p>
                     </div>
 
                     <div id="form-error" class="hidden text-sm font-bold text-red-700 bg-red-100 border-2 border-red-400 rounded-xl p-2.5"></div>
@@ -690,11 +696,12 @@
             isAdminMode = active;
             const panel = document.getElementById('admin-panel');
             const btn = document.getElementById('admin-toggle-btn');
-            const txt = document.getElementById('admin-toggle-text');
             panel.classList.toggle('hidden', !isAdminMode);
             btn.classList.toggle('bg-red-400', isAdminMode);
             btn.classList.toggle('bg-amber-300', !isAdminMode);
-            txt.textContent = isAdminMode ? 'מצב מנהל: פעיל' : 'מצב מנהל: כבוי';
+            const label = isAdminMode ? 'מצב מנהל: פעיל' : 'מצב מנהל: כבוי';
+            btn.title = label;
+            btn.setAttribute('aria-label', label);
             renderAdminPanel();
         }
 
@@ -1211,12 +1218,17 @@
             const n2El = document.getElementById('input-name-2');
             const p2El = document.getElementById('input-phone-2');
             const noteEl = document.getElementById('input-note');
+            const pinEl = document.getElementById('input-pin');
+            const pinContainer = document.getElementById('guide-pin-container');
+            const pinLabel = document.getElementById('guide-pin-label');
+            const pinHint = document.getElementById('guide-pin-hint');
 
             n1El.value = guides[0]?.name || '';
             p1El.value = guides[0]?.phone || '';
             n2El.value = guides[1]?.name || '';
             p2El.value = guides[1]?.phone || '';
             noteEl.value = booking?.note || '';
+            pinEl.value = '';
             document.getElementById('form-error').classList.add('hidden');
 
             const lockG1 = !!guides[0] && !canEditExisting;
@@ -1228,9 +1240,25 @@
             noteEl.disabled = lockNote;
             noteEl.classList.toggle('opacity-70', lockNote);
 
+            if (canEditExisting) {
+                pinContainer.classList.remove('hidden');
+                pinLabel.textContent = '🔐 קוד אישי (4 ספרות) — ריק לשמירת הקיים';
+                pinHint.textContent = 'כמנהלים תוכלו לאפס או לשחרר את החדר גם ללא הקוד.';
+            } else if (!isBooked) {
+                pinContainer.classList.remove('hidden');
+                pinLabel.textContent = '🔐 קוד אישי (4 ספרות) לביטול המשמרת *';
+                pinHint.textContent = 'בחרו קוד בן 4 ספרות. רק מי שיודע את הקוד (או מנהל) יוכל לבטל.';
+            } else {
+                pinContainer.classList.remove('hidden');
+                pinLabel.textContent = guides.length === 1
+                    ? '🔐 קוד אישי (4 ספרות) — להצטרפות או לביטול'
+                    : '🔐 קוד אישי (4 ספרות) לביטול המשמרת';
+                pinHint.textContent = 'לשחרור החדר, הזינו את הקוד בן 4 הספרות שהוגדר בשריון.';
+            }
+
             document.getElementById('clear-g1-btn').classList.toggle('hidden', !guides[0] || !canEditExisting);
             document.getElementById('clear-g2-btn').classList.toggle('hidden', !guides[1] || !canEditExisting);
-            document.getElementById('release-btn').classList.toggle('hidden', !isBooked || !canEditExisting);
+            document.getElementById('release-btn').classList.toggle('hidden', !isBooked);
             document.getElementById('admin-lock-notice').classList.toggle('hidden', !isBooked || canEditExisting);
 
             const submitBtn = document.getElementById('submit-btn');
@@ -1265,6 +1293,7 @@
             const n2 = document.getElementById('input-name-2').value.trim();
             const p2 = document.getElementById('input-phone-2').value.trim();
             const note = document.getElementById('input-note').value.trim();
+            const pin = document.getElementById('input-pin').value.trim();
             const errEl = document.getElementById('form-error');
 
             const dateObj = getCurrentDateObj();
@@ -1274,6 +1303,7 @@
 
             let guides = [];
             let finalNote = note;
+            let finalPin = existingBooking?.pin || '';
 
             if (!isAdminMode && existingGuides.length > 0) {
                 if (existingGuides.length >= 2) {
@@ -1288,17 +1318,31 @@
                 }
                 guides = [existingGuides[0], { name: n2, phone: p2 }];
                 finalNote = existingBooking?.note || '';
+                if (!finalPin && /^\d{4}$/.test(pin)) {
+                    finalPin = pin;
+                }
             } else {
                 if (!n1) {
                     errEl.textContent = 'יש להזין לפחות שם של מדריך/ה 1.';
                     errEl.classList.remove('hidden');
                     return;
                 }
+                if (!isAdminMode && !/^\d{4}$/.test(pin)) {
+                    errEl.textContent = 'יש להגדיר קוד אישי בן 4 ספרות (מספרים בלבד).';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (pin && !/^\d{4}$/.test(pin)) {
+                    errEl.textContent = 'הקוד חייב להכיל בדיוק 4 ספרות.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (pin) finalPin = pin;
                 guides = [{ name: n1, phone: p1 }];
                 if (n2) guides.push({ name: n2, phone: p2 });
             }
 
-            const record = { date: dateObj.iso, cycle: activeCycle, roomId: activeRoomId, guides, note: finalNote, updatedAt: Date.now() };
+            const record = { date: dateObj.iso, cycle: activeCycle, roomId: activeRoomId, guides, note: finalNote, pin: finalPin, updatedAt: Date.now() };
             bookingsMap[key] = record;
             saveBookings();
             syncBookingToCloud(key, record);
@@ -1308,12 +1352,20 @@
         };
 
         window.handleReleaseRoom = function() {
-            if (!isAdminMode) {
-                showToast('שחרור חדר אפשרי רק במצב מנהל', '🔒');
-                return;
-            }
             const dateObj = getCurrentDateObj();
             const key = getBookingKey(dateObj.iso, activeCycle, activeRoomId);
+            const existingBooking = bookingsMap[key];
+            const enteredPin = (document.getElementById('input-pin')?.value || '').trim();
+            const errEl = document.getElementById('form-error');
+
+            if (!isAdminMode && existingBooking?.pin) {
+                if (enteredPin !== existingBooking.pin) {
+                    errEl.textContent = 'קוד שגוי! הזינו את הקוד האישי בן 4 הספרות שהוגדר בשריון כדי לשחרר את החדר.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+            }
+
             delete bookingsMap[key];
             saveBookings();
             deleteBookingFromCloud(key);
