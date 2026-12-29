@@ -292,6 +292,9 @@
                         <button id="submit-btn" type="submit" class="flex-1 cartoon-btn bg-green-400 text-slate-900 font-bold text-base py-3 px-4 rounded-2xl">שריין חדר!</button>
                         <button id="release-btn" type="button" onclick="handleReleaseRoom()" class="hidden cartoon-btn bg-red-400 text-slate-900 font-bold text-base py-3 px-4 rounded-2xl">🗑️ שחרר חדר</button>
                     </div>
+                    <div id="admin-lock-notice" class="hidden text-xs font-bold text-amber-900 bg-amber-100 border-2 border-amber-400 rounded-xl p-2.5 text-center">
+                        🔒 שינוי או מחיקת שיבוץ קיים אפשריים רק במצב מנהל.
+                    </div>
                 </form>
             </div>
         </div>
@@ -1196,23 +1199,46 @@
             const booking = bookingsMap[getBookingKey(dateObj.iso, cycle, roomId)];
             const guides = getGuidesFromBooking(booking);
             const isBooked = guides.length > 0;
+            const canEditExisting = isAdminMode;
 
             document.getElementById('modal-header').className = `p-5 border-b-[3px] border-slate-900 flex items-center justify-between ${isBooked ? 'bg-red-400' : 'bg-green-400'}`;
             document.getElementById('modal-badge').textContent = isBooked ? `🔒 תפוס (${guides.length}/2)` : '✅ פנוי לשיבוץ (0/2)';
             document.getElementById('modal-room-title').textContent = room.name;
             document.getElementById('modal-context-subtitle').textContent = `קן פרדס חנה • יום ${dateObj.label} • ${CYCLE_LABELS[cycle]}`;
 
-            document.getElementById('input-name-1').value = guides[0]?.name || '';
-            document.getElementById('input-phone-1').value = guides[0]?.phone || '';
-            document.getElementById('input-name-2').value = guides[1]?.name || '';
-            document.getElementById('input-phone-2').value = guides[1]?.phone || '';
-            document.getElementById('input-note').value = booking?.note || '';
+            const n1El = document.getElementById('input-name-1');
+            const p1El = document.getElementById('input-phone-1');
+            const n2El = document.getElementById('input-name-2');
+            const p2El = document.getElementById('input-phone-2');
+            const noteEl = document.getElementById('input-note');
+
+            n1El.value = guides[0]?.name || '';
+            p1El.value = guides[0]?.phone || '';
+            n2El.value = guides[1]?.name || '';
+            p2El.value = guides[1]?.phone || '';
+            noteEl.value = booking?.note || '';
             document.getElementById('form-error').classList.add('hidden');
 
-            document.getElementById('clear-g1-btn').classList.toggle('hidden', !guides[0]);
-            document.getElementById('clear-g2-btn').classList.toggle('hidden', !guides[1]);
-            document.getElementById('release-btn').classList.toggle('hidden', !isBooked);
-            document.getElementById('submit-btn').textContent = isBooked ? 'עדכן שיבוץ' : 'שריין חדר!';
+            const lockG1 = !!guides[0] && !canEditExisting;
+            const lockG2 = !!guides[1] && !canEditExisting;
+            const lockNote = isBooked && !canEditExisting;
+
+            [n1El, p1El].forEach(el => { el.disabled = lockG1; el.classList.toggle('opacity-70', lockG1); });
+            [n2El, p2El].forEach(el => { el.disabled = lockG2; el.classList.toggle('opacity-70', lockG2); });
+            noteEl.disabled = lockNote;
+            noteEl.classList.toggle('opacity-70', lockNote);
+
+            document.getElementById('clear-g1-btn').classList.toggle('hidden', !guides[0] || !canEditExisting);
+            document.getElementById('clear-g2-btn').classList.toggle('hidden', !guides[1] || !canEditExisting);
+            document.getElementById('release-btn').classList.toggle('hidden', !isBooked || !canEditExisting);
+            document.getElementById('admin-lock-notice').classList.toggle('hidden', !isBooked || canEditExisting);
+
+            const submitBtn = document.getElementById('submit-btn');
+            const isFullLocked = guides.length >= 2 && !canEditExisting;
+            submitBtn.classList.toggle('hidden', isFullLocked);
+            submitBtn.textContent = isBooked
+                ? (canEditExisting ? 'עדכן שיבוץ' : 'הוסף מדריך/ה 2')
+                : 'שריין חדר!';
 
             const modal = document.getElementById('booking-modal');
             modal.classList.remove('hidden');
@@ -1241,17 +1267,38 @@
             const note = document.getElementById('input-note').value.trim();
             const errEl = document.getElementById('form-error');
 
-            if (!n1) {
-                errEl.textContent = 'יש להזין לפחות שם של מדריך/ה 1.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            const guides = [{ name: n1, phone: p1 }];
-            if (n2) guides.push({ name: n2, phone: p2 });
-
             const dateObj = getCurrentDateObj();
             const key = getBookingKey(dateObj.iso, activeCycle, activeRoomId);
-            const record = { date: dateObj.iso, cycle: activeCycle, roomId: activeRoomId, guides, note, updatedAt: Date.now() };
+            const existingBooking = bookingsMap[key];
+            const existingGuides = getGuidesFromBooking(existingBooking);
+
+            let guides = [];
+            let finalNote = note;
+
+            if (!isAdminMode && existingGuides.length > 0) {
+                if (existingGuides.length >= 2) {
+                    errEl.textContent = 'שינוי שיבוץ קיים אפשרי רק במצב מנהל.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (!n2) {
+                    errEl.textContent = 'כדי להוסיף מדריך/ה 2 יש להזין שם מלא.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                guides = [existingGuides[0], { name: n2, phone: p2 }];
+                finalNote = existingBooking?.note || '';
+            } else {
+                if (!n1) {
+                    errEl.textContent = 'יש להזין לפחות שם של מדריך/ה 1.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                guides = [{ name: n1, phone: p1 }];
+                if (n2) guides.push({ name: n2, phone: p2 });
+            }
+
+            const record = { date: dateObj.iso, cycle: activeCycle, roomId: activeRoomId, guides, note: finalNote, updatedAt: Date.now() };
             bookingsMap[key] = record;
             saveBookings();
             syncBookingToCloud(key, record);
@@ -1261,6 +1308,10 @@
         };
 
         window.handleReleaseRoom = function() {
+            if (!isAdminMode) {
+                showToast('שחרור חדר אפשרי רק במצב מנהל', '🔒');
+                return;
+            }
             const dateObj = getCurrentDateObj();
             const key = getBookingKey(dateObj.iso, activeCycle, activeRoomId);
             delete bookingsMap[key];
