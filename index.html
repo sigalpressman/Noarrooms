@@ -161,7 +161,7 @@
                     <span class="text-2xl bg-amber-300 w-10 h-10 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b]">🛡️</span>
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-slate-900">לוח בקרה — מצב מנהל</h2>
-                        <p class="text-xs font-semibold text-slate-700">עריכת תאריכי הפעילות, חיבור Firebase, החלפת שמות מדריכים ופינוי חדרים</p>
+                        <p class="text-xs font-semibold text-slate-700">עריכת תאריכי הפעילות, החלפת שמות מדריכים ופינוי חדרים</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -317,6 +317,31 @@
         </div>
     </div>
 
+    <!-- Admin Password Modal -->
+    <div id="admin-password-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full cartoon-card overflow-hidden animate-modal-pop">
+            <div class="p-4 border-b-[3px] border-slate-900 flex items-center justify-between bg-amber-300">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">🛡️ כניסה למצב מנהל</h3>
+                    <p class="text-xs font-bold text-slate-800/80">הזינו סיסמת מנהל לפתיחת לוח הבקרה</p>
+                </div>
+                <button type="button" onclick="closeAdminPasswordModal()" class="w-9 h-9 bg-white rounded-xl border-2 border-slate-900 font-bold text-lg cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleAdminPasswordSubmit(event)" class="p-4 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">סיסמה</label>
+                    <input id="admin-password-input" type="password" autocomplete="current-password"
+                        placeholder="הקלידו סיסמה..."
+                        class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-4 focus:ring-amber-300">
+                </div>
+                <div id="admin-password-error" class="hidden text-xs font-bold text-red-700 bg-red-100 border-2 border-red-400 rounded-xl p-2"></div>
+                <button type="submit" class="w-full cartoon-btn bg-amber-300 text-slate-900 font-bold py-2.5 px-4 rounded-2xl text-sm">
+                    כניסה למצב מנהל
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl border-2 border-amber-300 shadow-[4px_4px_0px_#f59e0b] font-bold text-sm items-center gap-2">
         <span id="toast-icon">✅</span>
@@ -338,7 +363,7 @@
         const LOGO_STORAGE_KEY = 'noal_pardes_hanna_logo_v1';
         const FIREBASE_DB_URL_KEY = 'noal_pardes_hanna_rtdb_url_v1';
         const APP_SCOPE = 'ken-pardes-hanna-rooms';
-
+        const ADMIN_PASSCODE = 'ken1924';
         function formatIsoDate(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
@@ -503,54 +528,102 @@
                 const remoteState = sRes.ok ? await sRes.json() : null;
 
                 isApplyingRemoteUpdate = true;
+                if (remoteBookings && typeof remoteBookings === 'object') {
+                    bookingsMap = remoteBookings;
+                    saveBookings();
+                }
                 if (remoteState && Array.isArray(remoteState.customDatesIso) && remoteState.customDatesIso.length === 4) {
                     const valid = remoteState.customDatesIso.map(buildDateMeta).filter(Boolean);
                     if (valid.length === 4) {
                         upcomingDates = valid;
-                        try { localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(valid.map(d => d.iso))); } catch (e) {}
                         if (!upcomingDates.some(d => d.iso === currentDateIso)) currentDateIso = upcomingDates[0].iso;
+                        try { localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(upcomingDates.map(d => d.iso))); } catch (e) {}
                     }
                 }
-                if (remoteBookings && typeof remoteBookings === 'object') {
-                    bookingsMap = remoteBookings;
-                    saveBookings();
-                } else if (Object.keys(bookingsMap).length > 0) {
-                    await fetch(`${basePath}/room_bookings.json`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(bookingsMap)
-                    });
-                }
                 renderAll();
-                isApplyingRemoteUpdate = false;
                 setSyncStatus('live', 'מסונכרן בזמן אמת');
             } catch (e) {
-                setSyncStatus('local', 'שגיאת חיבור לכתובת DB');
+                setSyncStatus('local', 'מצב מקומי (שגיאת רשת)');
+            } finally {
+                isApplyingRemoteUpdate = false;
             }
+        }
+
+        function startRtdbStream() {
+            if (!rtdbBaseUrl || typeof EventSource === 'undefined') return;
+            try {
+                rtdbEventSource = new EventSource(`${getRtdbBasePath()}.json`);
+                rtdbEventSource.addEventListener('put', () => pullRtdbOnce());
+                rtdbEventSource.addEventListener('patch', () => pullRtdbOnce());
+                rtdbEventSource.onerror = () => {
+                    setSyncStatus('local', 'מצב מקומי (מנסה להתחבר...)');
+                };
+            } catch (e) {}
         }
 
         async function initRtdbSync(url) {
             stopRtdbListeners();
-            rtdbBaseUrl = url;
-            setSyncStatus('live', 'מסונכרן בזמן אמת');
+            rtdbBaseUrl = normalizeRtdbUrl(url);
+            if (!rtdbBaseUrl) {
+                setSyncStatus('local', 'מצב מקומי (כתובת לא תקינה)');
+                return;
+            }
+            setSyncStatus('local', 'מתחבר ל-Firebase...');
             await pullRtdbOnce();
-            try {
-                const es = new EventSource(`${getRtdbBasePath()}.json`);
-                rtdbEventSource = es;
-                es.addEventListener('put', () => pullRtdbOnce());
-                es.addEventListener('patch', () => pullRtdbOnce());
-            } catch (e) {}
-            rtdbPollTimer = setInterval(pullRtdbOnce, 4000);
+            startRtdbStream();
+            rtdbPollTimer = setInterval(pullRtdbOnce, 12000);
         }
 
-        window.openFirebaseConfigModal = function() {
-            const modal = document.getElementById('firebase-modal');
-            document.getElementById('firebase-config-error').classList.add('hidden');
-            try {
-                document.getElementById('firebase-url-input').value = localStorage.getItem(FIREBASE_DB_URL_KEY) || '';
-            } catch (e) {}
+        function setAdminModeUi(active) {
+            isAdminMode = active;
+            const panel = document.getElementById('admin-panel');
+            const btn = document.getElementById('admin-toggle-btn');
+            const txt = document.getElementById('admin-toggle-text');
+            panel.classList.toggle('hidden', !isAdminMode);
+            btn.classList.toggle('bg-red-400', isAdminMode);
+            btn.classList.toggle('bg-amber-300', !isAdminMode);
+            txt.textContent = isAdminMode ? 'מצב מנהל: פעיל' : 'מצב מנהל: כבוי';
+            renderAdminPanel();
+        }
+
+        window.openAdminPasswordModal = function() {
+            const modal = document.getElementById('admin-password-modal');
+            const input = document.getElementById('admin-password-input');
+            const errEl = document.getElementById('admin-password-error');
+            input.value = '';
+            errEl.classList.add('hidden');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        };
+
+        window.closeAdminPasswordModal = function() {
+            const modal = document.getElementById('admin-password-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.handleAdminPasswordSubmit = function(e) {
+            e.preventDefault();
+            const entered = document.getElementById('admin-password-input').value;
+            const errEl = document.getElementById('admin-password-error');
+            if (entered !== ADMIN_PASSCODE) {
+                errEl.textContent = 'סיסמה שגויה. נסו שוב.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            closeAdminPasswordModal();
+            setAdminModeUi(true);
+            showToast('נכנסת למצב מנהל 🛡️');
+        };
+
+        window.toggleAdminMode = function() {
+            if (isAdminMode) {
+                setAdminModeUi(false);
+                showToast('מצב מנהל כובה', 'ℹ️');
+                return;
+            }
+            openAdminPasswordModal();
         };
 
         window.closeFirebaseConfigModal = function() {
@@ -583,18 +656,6 @@
             closeFirebaseConfigModal();
             setSyncStatus('local', 'מצב מקומי (ללא Firebase)');
             showToast('חיבור Firebase הוסר', 'ℹ️');
-        };
-
-        window.toggleAdminMode = function() {
-            isAdminMode = !isAdminMode;
-            const panel = document.getElementById('admin-panel');
-            const btn = document.getElementById('admin-toggle-btn');
-            const txt = document.getElementById('admin-toggle-text');
-            panel.classList.toggle('hidden', !isAdminMode);
-            btn.classList.toggle('bg-red-400', isAdminMode);
-            btn.classList.toggle('bg-amber-300', !isAdminMode);
-            txt.textContent = isAdminMode ? 'מצב מנהל: פעיל' : 'מצב מנהל: כבוי';
-            renderAdminPanel();
         };
 
         window.updateAdminDate = function(index, newIso) {
@@ -937,13 +998,14 @@
 
         document.getElementById('booking-modal').addEventListener('click', (e) => { if (e.target.id === 'booking-modal') closeRoomModal(); });
         document.getElementById('firebase-modal').addEventListener('click', (e) => { if (e.target.id === 'firebase-modal') closeFirebaseConfigModal(); });
+        document.getElementById('admin-password-modal').addEventListener('click', (e) => { if (e.target.id === 'admin-password-modal') closeAdminPasswordModal(); });
 
         loadLogo();
         loadBookings();
         renderAll();
         const savedUrl = normalizeRtdbUrl(localStorage.getItem(FIREBASE_DB_URL_KEY) || '');
         if (savedUrl) initRtdbSync(savedUrl);
-        else setSyncStatus('local', 'מצב מקומי (לחצו "הגדרות Firebase")');
+        else setSyncStatus('local', 'מצב מקומי');
     </script>
 </body>
 </html>
