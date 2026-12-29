@@ -179,6 +179,11 @@
                         <span>🔑</span>
                         <span>שינוי סיסמה</span>
                     </button>
+                    <button type="button" onclick="openHistoryStatsModal()"
+                        class="cartoon-btn bg-sky-300 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <span>📊</span>
+                        <span>היסטוריה ושיוויוניות</span>
+                    </button>
                     <button type="button" onclick="resetDatesToAuto()" class="cartoon-btn bg-white text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold">
                         🔄 איפוס תאריכים אוטומטי
                     </button>
@@ -207,7 +212,17 @@
             <section class="bg-white rounded-3xl p-4 sm:p-5 cartoon-card space-y-4">
                 <div class="flex items-center justify-between gap-2 bg-emerald-100 border-[3px] border-slate-900 rounded-2xl p-3 shadow-[3px_3px_0px_#1e293b]">
                     <div class="flex items-center gap-2.5">
-                        <span class="text-2xl bg-[#facc15] w-11 h-11 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b]">🌱</span>
+                        <span class="bg-[#facc15] w-11 h-11 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b] p-1">
+                            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="נבט בגבעת חול">
+                                <!-- גבעת חול/אדמה -->
+                                <path d="M8,54 Q32,36 56,54 Z" fill="#b45309" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+                                <!-- גבעול קצר -->
+                                <path d="M32,46 C32,38 32,32 32,26" fill="none" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
+                                <!-- זוג עלים קטן (נבט) -->
+                                <path d="M32,32 C22,30 16,22 20,16 C27,17 32,24 32,32 Z" fill="#4ade80" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M32,32 C42,30 48,22 44,16 C37,17 32,24 32,32 Z" fill="#4ade80" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                         <div>
                             <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">פעולת שכבה צעירה</h2>
                             <p class="text-xs font-bold text-slate-700">לחצו ישירות על חדר בשרטוט לשיריון או עריכה</p>
@@ -226,7 +241,20 @@
             <section class="bg-white rounded-3xl p-4 sm:p-5 cartoon-card space-y-4">
                 <div class="flex items-center justify-between gap-2 bg-purple-100 border-[3px] border-slate-900 rounded-2xl p-3 shadow-[3px_3px_0px_#1e293b]">
                     <div class="flex items-center gap-2.5">
-                        <span class="text-2xl bg-[#facc15] w-11 h-11 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b]">🔥</span>
+                        <span class="bg-[#facc15] w-11 h-11 rounded-xl border-2 border-slate-900 flex items-center justify-center shadow-[2px_2px_0px_#1e293b] p-1">
+                            <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="צמח צעיר בגבעת חול">
+                                <!-- גבעת חול/אדמה -->
+                                <path d="M8,54 Q32,36 56,54 Z" fill="#b45309" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+                                <!-- גבעול -->
+                                <path d="M32,46 C32,34 32,26 32,14" fill="none" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
+                                <!-- עלים תחתונים -->
+                                <path d="M32,36 C20,36 14,28 16,22 C24,22 30,28 32,36 Z" fill="#22c55e" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M32,36 C44,36 50,28 48,22 C40,22 34,28 32,36 Z" fill="#22c55e" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                                <!-- עלים עליונים (צמח צעיר גדול יותר מהנבט) -->
+                                <path d="M32,23 C22,20 18,12 22,7 C29,9 33,15 32,23 Z" fill="#4ade80" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M32,23 C42,20 46,12 42,7 C35,9 31,15 32,23 Z" fill="#4ade80" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                         <div>
                             <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">פעולת שכבה מתבגרת</h2>
                             <p class="text-xs font-bold text-slate-700">לחצו ישירות על חדר בשרטוט לשיריון או עריכה</p>
@@ -422,6 +450,45 @@
         </div>
     </div>
 
+    <!-- Admin History & Fairness Stats Modal -->
+    <div id="history-stats-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full cartoon-card overflow-hidden animate-modal-pop">
+            <div class="p-4 sm:p-5 border-b-[3px] border-slate-900 flex items-center justify-between bg-sky-300">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">📊 היסטוריית שריונים ושיוויוניות</h3>
+                    <p class="text-xs font-bold text-slate-800/80">כל השריונים שנשמרו (כולל תאריכים שכבר עברו) וסיכום לפי מדריך/ה</p>
+                </div>
+                <button type="button" onclick="closeHistoryStatsModal()" class="w-10 h-10 bg-white rounded-xl border-2 border-slate-900 font-bold text-xl cursor-pointer">✕</button>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="history-search-input" type="text" oninput="renderHistoryStatsModal()"
+                        placeholder="סינון לפי שם מדריך/ה, חדר או תאריך..."
+                        class="flex-1 rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-200">
+                    <button type="button" onclick="document.getElementById('history-search-input').value=''; renderHistoryStatsModal();"
+                        class="cartoon-btn bg-slate-100 text-slate-900 px-3 py-2 rounded-xl text-xs font-bold shrink-0">
+                        הצג הכל
+                    </button>
+                </div>
+
+                <!-- Fairness / Guide Counts -->
+                <div class="space-y-2">
+                    <h4 class="text-sm font-bold text-slate-900">⚖️ התפלגות שריונים לפי מדריך/ה (לבדיקת שיוויוניות)</h4>
+                    <div id="history-fairness-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                </div>
+
+                <!-- Full Archive List -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-slate-900">🗂️ יומן כל השריונים (היסטוריה מלאה)</h4>
+                        <span id="history-total-count" class="text-xs font-bold text-slate-600"></span>
+                    </div>
+                    <div id="history-records-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl border-2 border-amber-300 shadow-[4px_4px_0px_#f59e0b] font-bold text-sm items-center gap-2">
         <span id="toast-icon">✅</span>
@@ -443,9 +510,11 @@
         const LOGO_STORAGE_KEY = 'noal_pardes_hanna_logo_v1';
         const FIREBASE_DB_URL_KEY = 'noal_pardes_hanna_rtdb_url_v1';
         const ADMIN_PASSCODE_KEY = 'noal_pardes_hanna_admin_passcode_v1';
+        const HISTORY_STORAGE_KEY = 'noal_pardes_hanna_history_v1';
         const DEFAULT_FIREBASE_DB_URL = 'https://noarrooms-default-rtdb.firebaseio.com';
         const APP_SCOPE = 'ken-pardes-hanna-rooms';
         const ADMIN_PASSCODE = 'ken1924';
+
         function getAdminPasscode() {
             try {
                 const saved = localStorage.getItem(ADMIN_PASSCODE_KEY);
@@ -453,6 +522,7 @@
             } catch (e) {}
             return ADMIN_PASSCODE;
         }
+
         function formatIsoDate(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
@@ -469,7 +539,26 @@
             const mm = String(d.getMonth() + 1).padStart(2, '0');
             const dow = d.getDay();
             const dayName = dow === 2 ? 'שלישי' : (dow === 5 ? 'שישי' : d.toLocaleDateString('he-IL', { weekday: 'long' }));
-            return { iso, dayName, icon: dow === 2 ? '🌞' : (dow === 5 ? '🎈' : '📌'), displayShort: `${dd}/${mm}`, label: `${dayName}, ${dd}/${mm}`, isToday: iso === todayIso };
+            const cloverSvg = `<svg viewBox="0 0 36 36" class="inline-block w-6 h-6 align-middle shrink-0" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="עלה תלתן עם שלושה עלעלים">
+                <path d="M18,22 C18,27 17,31 15,34" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
+                <g fill="#4ade80" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round">
+                    <path d="M18,18 C13,18 11,11 14,7 C16,5 18,7 18,9 C18,7 20,5 22,7 C25,11 23,18 18,18 Z"/>
+                    <path d="M18,18 C18,23 11,25 7,22 C5,20 7,18 9,18 C7,18 5,16 7,14 C11,11 18,13 18,18 Z"/>
+                    <path d="M18,18 C18,23 25,25 29,22 C31,20 29,18 27,18 C29,18 31,16 29,14 C25,11 18,13 18,18 Z"/>
+                </g>
+            </svg>`;
+            const flower6Svg = `<svg viewBox="0 0 36 36" class="inline-block w-6 h-6 align-middle shrink-0" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="פרח עם שישה עלים">
+                <g fill="#fb923c" stroke="#1e293b" stroke-width="1.5">
+                    <ellipse cx="18" cy="8.5" rx="4.2" ry="6"/>
+                    <ellipse cx="18" cy="27.5" rx="4.2" ry="6"/>
+                    <ellipse cx="9.8" cy="13.2" rx="4.2" ry="6" transform="rotate(-60 9.8 13.2)"/>
+                    <ellipse cx="26.2" cy="22.8" rx="4.2" ry="6" transform="rotate(-60 26.2 22.8)"/>
+                    <ellipse cx="26.2" cy="13.2" rx="4.2" ry="6" transform="rotate(60 26.2 13.2)"/>
+                    <ellipse cx="9.8" cy="22.8" rx="4.2" ry="6" transform="rotate(60 9.8 22.8)"/>
+                </g>
+                <circle cx="18" cy="18" r="4.8" fill="#fef08a" stroke="#1e293b" stroke-width="1.6"/>
+            </svg>`;
+            return { iso, dayName, icon: dow === 2 ? cloverSvg : (dow === 5 ? flower6Svg : '📌'), displayShort: `${dd}/${mm}`, label: `${dayName}, ${dd}/${mm}`, isToday: iso === todayIso };
         }
 
         function getUpcomingActivityDates(count = 4) {
@@ -500,12 +589,45 @@
         let activeRoomId = null;
         let activeCycle = null;
         let bookingsMap = {};
+        let bookingHistoryMap = {};
         let isAdminMode = false;
 
         let rtdbBaseUrl = null;
         let rtdbPollTimer = null;
         let rtdbEventSource = null;
         let isApplyingRemoteUpdate = false;
+
+        function normalizeRtdbUrl(rawUrl) {
+            const trimmed = (rawUrl || '').trim();
+            if (!trimmed) return '';
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+                return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getRtdbBasePath() {
+            return `${rtdbBaseUrl}/${APP_SCOPE}`;
+        }
+
+        function syncBookingToCloud(key, record) {
+            if (!rtdbBaseUrl || isApplyingRemoteUpdate) return;
+            fetch(`${getRtdbBasePath()}/room_bookings/${encodeURIComponent(key)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(record)
+            }).catch(() => {});
+        }
+
+        function deleteBookingFromCloud(key) {
+            if (!rtdbBaseUrl || isApplyingRemoteUpdate) return;
+            fetch(`${getRtdbBasePath()}/room_bookings/${encodeURIComponent(key)}.json`, {
+                method: 'DELETE'
+            }).catch(() => {});
+        }
 
         function getBookingKey(dateIso, cycle, roomId) {
             return `${dateIso}_${cycle}_${roomId}`;
@@ -578,30 +700,41 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bookingsMap)); } catch (e) {}
         }
 
-        function normalizeRtdbUrl(rawUrl) {
-            const cleaned = (rawUrl || '').trim().replace(/\/+$/, '');
-            if (!cleaned) return null;
-            if (!/^https:\/\/[a-z0-9.-]+(\.[a-z]+)?(:[0-9]+)?$/i.test(cleaned)) return null;
-            return cleaned;
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                if (raw) bookingHistoryMap = JSON.parse(raw) || {};
+            } catch (e) { bookingHistoryMap = {}; }
         }
 
-        function getRtdbBasePath() {
-            return `${rtdbBaseUrl}/artifacts/${encodeURIComponent(APP_SCOPE)}/public/data`;
+        function saveHistory() {
+            try { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(bookingHistoryMap)); } catch (e) {}
         }
 
-        function syncBookingToCloud(key, booking) {
+        function recordBookingInHistory(key, booking) {
+            if (!booking) return;
+            const guides = getGuidesFromBooking(booking);
+            if (!guides.length) return;
+            const entry = {
+                key,
+                date: booking.date,
+                cycle: booking.cycle,
+                roomId: booking.roomId,
+                guides,
+                note: booking.note || '',
+                updatedAt: booking.updatedAt || Date.now()
+            };
+            bookingHistoryMap[key] = entry;
+            saveHistory();
+            syncHistoryEntryToCloud(key, entry);
+        }
+
+        function syncHistoryEntryToCloud(key, entry) {
             if (!rtdbBaseUrl || isApplyingRemoteUpdate) return;
-            fetch(`${getRtdbBasePath()}/room_bookings/${encodeURIComponent(key)}.json`, {
+            fetch(`${getRtdbBasePath()}/room_history/${encodeURIComponent(key)}.json`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(booking)
-            }).catch(() => setSyncStatus('local', 'שגיאת סנכרון — נשמר מקומית'));
-        }
-
-        function deleteBookingFromCloud(key) {
-            if (!rtdbBaseUrl || isApplyingRemoteUpdate) return;
-            fetch(`${getRtdbBasePath()}/room_bookings/${encodeURIComponent(key)}.json`, {
-                method: 'DELETE'
+                body: JSON.stringify(entry)
             }).catch(() => {});
         }
 
@@ -636,16 +769,39 @@
                     fetch(`${basePath}/room_bookings.json`),
                     fetch(`${basePath}/ken_state.json`)
                 ]);
+                const hRes = await fetch(`${basePath}/room_history.json`).catch(() => null);
                 const aRes = await fetch(`${basePath}/ken_admin.json`).catch(() => null);
                 if (!bRes.ok) throw new Error(`HTTP ${bRes.status}`);
                 const remoteBookings = await bRes.json();
                 const remoteState = sRes.ok ? await sRes.json() : null;
+                const remoteHistory = hRes && hRes.ok ? await hRes.json() : null;
                 const remoteAdmin = aRes && aRes.ok ? await aRes.json() : null;
 
                 isApplyingRemoteUpdate = true;
                 if (remoteBookings && typeof remoteBookings === 'object') {
                     bookingsMap = remoteBookings;
                     saveBookings();
+                    // שמירת כל השריונים הפעילים גם בהיסטוריה כדי שלא ייעלמו כשהתאריך עובר
+                    let historyChanged = false;
+                    Object.entries(remoteBookings).forEach(([k, b]) => {
+                        if (b && !bookingHistoryMap[k]) {
+                            bookingHistoryMap[k] = {
+                                key: k,
+                                date: b.date,
+                                cycle: b.cycle,
+                                roomId: b.roomId,
+                                guides: getGuidesFromBooking(b),
+                                note: b.note || '',
+                                updatedAt: b.updatedAt || Date.now()
+                            };
+                            historyChanged = true;
+                        }
+                    });
+                    if (historyChanged) saveHistory();
+                }
+                if (remoteHistory && typeof remoteHistory === 'object') {
+                    bookingHistoryMap = { ...bookingHistoryMap, ...remoteHistory };
+                    saveHistory();
                 }
                 if (remoteState && Array.isArray(remoteState.customDatesIso) && remoteState.customDatesIso.length === 4) {
                     const valid = remoteState.customDatesIso.map(buildDateMeta).filter(Boolean);
@@ -863,7 +1019,7 @@
             const pass2 = document.getElementById('confirm-admin-password-input').value.trim();
             const errEl = document.getElementById('change-password-error');
             if (pass1.length < 4) {
-                errEl.textContent = 'הסיסמה החדשה חייבת להכיל לפחות 4 תווים.';
+                errEl.textContent = 'הסיסמה חייבת להכיל לפחות 4 תווים.';
                 errEl.classList.remove('hidden');
                 return;
             }
@@ -877,6 +1033,110 @@
             closeChangeAdminPasswordModal();
             showToast('סיסמת המנהל עודכנה 🔑');
         };
+
+        window.openHistoryStatsModal = function() {
+            if (!isAdminMode) {
+                openAdminPasswordModal();
+                return;
+            }
+            const modal = document.getElementById('history-stats-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderHistoryStatsModal();
+        };
+
+        window.closeHistoryStatsModal = function() {
+            const modal = document.getElementById('history-stats-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function renderHistoryStatsModal() {
+            const query = (document.getElementById('history-search-input')?.value || '').trim().toLowerCase();
+            const fairnessEl = document.getElementById('history-fairness-list');
+            const listEl = document.getElementById('history-records-list');
+            const totalEl = document.getElementById('history-total-count');
+            if (!fairnessEl || !listEl || !totalEl) return;
+
+            // מאחדים היסטוריה + שריונים פעילים (ליתר ביטחון)
+            const merged = { ...bookingHistoryMap };
+            Object.entries(bookingsMap || {}).forEach(([k, b]) => {
+                if (b && !merged[k]) merged[k] = b;
+            });
+
+            const entries = [];
+            const guideCounts = {};
+
+            Object.entries(merged).forEach(([key, booking]) => {
+                if (!booking) return;
+                const guides = getGuidesFromBooking(booking);
+                if (!guides.length) return;
+                const parts = key.split('_');
+                const dateIso = booking.date || parts[0] || '';
+                const cycle = booking.cycle || parts[1] || 'young';
+                const roomId = booking.roomId || parts.slice(2).join('_') || '';
+                const roomName = getRoomNameById(roomId);
+
+                const matches = !query ||
+                    dateIso.includes(query) ||
+                    roomName.toLowerCase().includes(query) ||
+                    (CYCLE_LABELS[cycle] || '').toLowerCase().includes(query) ||
+                    guides.some(g => (g.name || '').toLowerCase().includes(query)) ||
+                    (booking.note || '').toLowerCase().includes(query);
+
+                if (matches) {
+                    entries.push({ dateIso, cycle, roomId, roomName, guides, note: booking.note || '' });
+                    guides.forEach(g => {
+                        const cleanName = (g.name || '').trim();
+                        if (!cleanName) return;
+                        if (!guideCounts[cleanName]) guideCounts[cleanName] = { name: cleanName, count: 0, rooms: {} };
+                        guideCounts[cleanName].count++;
+                        guideCounts[cleanName].rooms[roomName] = (guideCounts[cleanName].rooms[roomName] || 0) + 1;
+                    });
+                }
+            });
+
+            // ספירת שיוויוניות (מהגבוה לנמוך)
+            const sortedGuides = Object.values(guideCounts).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'he'));
+            const maxCount = sortedGuides[0]?.count || 1;
+            fairnessEl.innerHTML = sortedGuides.length
+                ? sortedGuides.map(g => {
+                    const pct = Math.round((g.count / maxCount) * 100);
+                    const roomsSummary = Object.entries(g.rooms).map(([r, c]) => `${r}: ${c}`).join(' • ');
+                    return `
+                        <div class="bg-amber-50/70 border-2 border-slate-900 rounded-2xl p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                                <span class="truncate text-slate-900">${escapeHtml(g.name)}</span>
+                                <span class="bg-white border border-slate-900 rounded-lg px-2 py-0.5 shrink-0">${g.count} שריונים</span>
+                            </div>
+                            <div class="w-full h-2 bg-white border border-slate-900 rounded-full overflow-hidden">
+                                <div class="h-full bg-sky-400" style="width:${pct}%"></div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-slate-600 truncate">${escapeHtml(roomsSummary)}</div>
+                        </div>
+                    `;
+                }).join('')
+                : '<div class="col-span-full text-xs font-bold text-slate-500 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-3 text-center">אין נתונים להצגה עדיין.</div>';
+
+            // יומן שריונים מהחדש לישן
+            entries.sort((a, b) => b.dateIso.localeCompare(a.dateIso) || a.cycle.localeCompare(b.cycle));
+            totalEl.textContent = `סה"כ ${entries.length} שריונים`;
+            listEl.innerHTML = entries.length
+                ? entries.map(item => `
+                    <div class="bg-white border-2 border-slate-900 rounded-2xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                                <span class="bg-slate-100 border border-slate-900 rounded-lg px-2 py-0.5">${escapeHtml(formatDateLabelForBooking(item.dateIso))}</span>
+                                <span class="bg-emerald-100 border border-slate-900 rounded-lg px-2 py-0.5">${escapeHtml(CYCLE_LABELS[item.cycle] || item.cycle)}</span>
+                                <span class="bg-sky-100 border border-slate-900 rounded-lg px-2 py-0.5">🚪 ${escapeHtml(item.roomName)}</span>
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${item.guides.map((g, i) => `${i + 1}. ${escapeHtml(g.name)}`).join(' • ')}</div>
+                            ${item.note ? `<div class="text-[11px] font-semibold text-slate-600 truncate">📝 ${escapeHtml(item.note)}</div>` : ''}
+                        </div>
+                    </div>
+                `).join('')
+                : '<div class="text-xs font-bold text-slate-500 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-4 text-center">לא נמצאו שריונים בהיסטוריה.</div>';
+        }
 
         window.resetAdminPasswordToDefault = function() {
             try { localStorage.removeItem(ADMIN_PASSCODE_KEY); } catch (err) {}
@@ -1345,6 +1605,7 @@
             const record = { date: dateObj.iso, cycle: activeCycle, roomId: activeRoomId, guides, note: finalNote, pin: finalPin, updatedAt: Date.now() };
             bookingsMap[key] = record;
             saveBookings();
+            recordBookingInHistory(key, record);
             syncBookingToCloud(key, record);
             closeRoomModal();
             renderAll();
@@ -1379,9 +1640,11 @@
         document.getElementById('admin-password-modal').addEventListener('click', (e) => { if (e.target.id === 'admin-password-modal') closeAdminPasswordModal(); });
         document.getElementById('change-password-modal').addEventListener('click', (e) => { if (e.target.id === 'change-password-modal') closeChangeAdminPasswordModal(); });
         document.getElementById('my-bookings-modal').addEventListener('click', (e) => { if (e.target.id === 'my-bookings-modal') closeMyBookingsModal(); });
+        document.getElementById('history-stats-modal').addEventListener('click', (e) => { if (e.target.id === 'history-stats-modal') closeHistoryStatsModal(); });
 
         loadLogo();
         loadBookings();
+        loadHistory();
         renderAll();
         const savedUrl = normalizeRtdbUrl(localStorage.getItem(FIREBASE_DB_URL_KEY) || '');
         const defaultUrl = normalizeRtdbUrl(DEFAULT_FIREBASE_DB_URL);
