@@ -111,6 +111,11 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" onclick="openMyBookingsModal()"
+                        class="cartoon-btn bg-white text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <span>📋</span>
+                        <span>השריונים שלי</span>
+                    </button>
                     <button type="button" id="admin-toggle-btn" onclick="toggleAdminMode()"
                         class="cartoon-btn bg-amber-300 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
                         <span>🛡️</span>
@@ -169,6 +174,11 @@
                         class="cartoon-btn bg-white text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
                         <span>🔥</span>
                         <span>הגדרות Firebase</span>
+                    </button>
+                    <button type="button" onclick="openChangeAdminPasswordModal()"
+                        class="cartoon-btn bg-white text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <span>🔑</span>
+                        <span>שינוי סיסמה</span>
                     </button>
                     <button type="button" onclick="resetDatesToAuto()" class="cartoon-btn bg-white text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold">
                         🔄 איפוס תאריכים אוטומטי
@@ -342,6 +352,67 @@
         </div>
     </div>
 
+    <!-- Change Admin Password Modal -->
+    <div id="change-password-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full cartoon-card overflow-hidden animate-modal-pop">
+            <div class="p-4 border-b-[3px] border-slate-900 flex items-center justify-between bg-amber-300">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">🔑 שינוי סיסמת מנהל</h3>
+                    <p class="text-xs font-bold text-slate-800/80">עדכון סיסמה לכניסה למצב מנהל</p>
+                </div>
+                <button type="button" onclick="closeChangeAdminPasswordModal()" class="w-9 h-9 bg-white rounded-xl border-2 border-slate-900 font-bold text-lg cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleChangeAdminPasswordSubmit(event)" class="p-4 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">סיסמה חדשה</label>
+                    <input id="new-admin-password-input" type="password" autocomplete="new-password"
+                        placeholder="לפחות 4 תווים..."
+                        class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-4 focus:ring-amber-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">אימות סיסמה חדשה</label>
+                    <input id="confirm-admin-password-input" type="password" autocomplete="new-password"
+                        placeholder="הקלידו שוב את הסיסמה..."
+                        class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-4 focus:ring-amber-300">
+                </div>
+                <div id="change-password-error" class="hidden text-xs font-bold text-red-700 bg-red-100 border-2 border-red-400 rounded-xl p-2"></div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="submit" class="flex-1 cartoon-btn bg-green-400 text-slate-900 font-bold py-2.5 px-4 rounded-2xl text-sm">
+                        שמור סיסמה
+                    </button>
+                    <button type="button" onclick="resetAdminPasswordToDefault()" class="cartoon-btn bg-slate-100 text-slate-900 font-bold py-2.5 px-3 rounded-2xl text-sm">
+                        איפוס
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Bookings Modal -->
+    <div id="my-bookings-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full cartoon-card overflow-hidden animate-modal-pop">
+            <div class="p-4 sm:p-5 border-b-[3px] border-slate-900 flex items-center justify-between bg-sky-300">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">📋 השריונים שלי</h3>
+                    <p class="text-xs font-bold text-slate-800/80">חפשו לפי שם או טלפון כדי לראות אילו חדרים שריינתם ובאילו תאריכים</p>
+                </div>
+                <button type="button" onclick="closeMyBookingsModal()" class="w-10 h-10 bg-white rounded-xl border-2 border-slate-900 font-bold text-xl cursor-pointer">✕</button>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3 max-h-[75vh] overflow-y-auto">
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="my-bookings-search" type="text" oninput="renderMyBookingsList()"
+                        placeholder="הקלידו שם מדריך/ה או מספר טלפון..."
+                        class="flex-1 rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-4 focus:ring-sky-200">
+                    <button type="button" onclick="clearMyBookingsSearch()" class="cartoon-btn bg-slate-100 text-slate-900 px-3 py-2 rounded-xl text-xs font-bold shrink-0">
+                        הצג הכל
+                    </button>
+                </div>
+                <div id="my-bookings-summary" class="text-xs font-bold text-slate-600"></div>
+                <div id="my-bookings-list" class="space-y-2.5"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-2xl border-2 border-amber-300 shadow-[4px_4px_0px_#f59e0b] font-bold text-sm items-center gap-2">
         <span id="toast-icon">✅</span>
@@ -362,9 +433,17 @@
         const STORAGE_KEY = 'noal_pardes_hanna_rooms_v3';
         const LOGO_STORAGE_KEY = 'noal_pardes_hanna_logo_v1';
         const FIREBASE_DB_URL_KEY = 'noal_pardes_hanna_rtdb_url_v1';
+        const ADMIN_PASSCODE_KEY = 'noal_pardes_hanna_admin_passcode_v1';
         const DEFAULT_FIREBASE_DB_URL = 'https://noarrooms-default-rtdb.firebaseio.com';
         const APP_SCOPE = 'ken-pardes-hanna-rooms';
         const ADMIN_PASSCODE = 'ken1924';
+        function getAdminPasscode() {
+            try {
+                const saved = localStorage.getItem(ADMIN_PASSCODE_KEY);
+                if (saved && saved.trim().length >= 4) return saved.trim();
+            } catch (e) {}
+            return ADMIN_PASSCODE;
+        }
         function formatIsoDate(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
@@ -439,6 +518,21 @@
             return digits.startsWith('0') ? '972' + digits.slice(1) : digits;
         }
 
+        function normalizePhoneDigits(phone) {
+            return (phone || '').replace(/\D/g, '');
+        }
+
+        function getRoomNameById(roomId) {
+            return ROOMS.find(r => r.id === roomId)?.name || roomId;
+        }
+
+        function formatDateLabelForBooking(dateIso) {
+            const known = upcomingDates.find(d => d.iso === dateIso);
+            if (known) return `יום ${known.label}`;
+            const built = buildDateMeta(dateIso);
+            return built ? `יום ${built.label}` : dateIso;
+        }
+
         function escapeHtml(str) {
             const div = document.createElement('div');
             div.textContent = str || '';
@@ -511,6 +605,15 @@
             }).catch(() => {});
         }
 
+        function syncAdminPasscodeToCloud(passcode) {
+            if (!rtdbBaseUrl || isApplyingRemoteUpdate) return;
+            fetch(`${getRtdbBasePath()}/ken_admin.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ passcode, updatedAt: Date.now() })
+            }).catch(() => {});
+        }
+
         function stopRtdbListeners() {
             if (rtdbEventSource) { rtdbEventSource.close(); rtdbEventSource = null; }
             if (rtdbPollTimer) { clearInterval(rtdbPollTimer); rtdbPollTimer = null; }
@@ -524,9 +627,11 @@
                     fetch(`${basePath}/room_bookings.json`),
                     fetch(`${basePath}/ken_state.json`)
                 ]);
+                const aRes = await fetch(`${basePath}/ken_admin.json`).catch(() => null);
                 if (!bRes.ok) throw new Error(`HTTP ${bRes.status}`);
                 const remoteBookings = await bRes.json();
                 const remoteState = sRes.ok ? await sRes.json() : null;
+                const remoteAdmin = aRes && aRes.ok ? await aRes.json() : null;
 
                 isApplyingRemoteUpdate = true;
                 if (remoteBookings && typeof remoteBookings === 'object') {
@@ -540,6 +645,9 @@
                         if (!upcomingDates.some(d => d.iso === currentDateIso)) currentDateIso = upcomingDates[0].iso;
                         try { localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(upcomingDates.map(d => d.iso))); } catch (e) {}
                     }
+                }
+                if (remoteAdmin && typeof remoteAdmin.passcode === 'string' && remoteAdmin.passcode.trim().length >= 4) {
+                    try { localStorage.setItem(ADMIN_PASSCODE_KEY, remoteAdmin.passcode.trim()); } catch (e) {}
                 }
                 renderAll();
                 setSyncStatus('live', 'מסונכרן בזמן אמת');
@@ -604,11 +712,112 @@
             modal.classList.remove('flex');
         };
 
+        // --- My Bookings List Modal ---
+        window.openMyBookingsModal = function() {
+            const modal = document.getElementById('my-bookings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderMyBookingsList();
+            setTimeout(() => document.getElementById('my-bookings-search').focus(), 50);
+        };
+
+        window.closeMyBookingsModal = function() {
+            const modal = document.getElementById('my-bookings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.clearMyBookingsSearch = function() {
+            document.getElementById('my-bookings-search').value = '';
+            renderMyBookingsList();
+        };
+
+        window.jumpToBookingFromList = function(dateIso, cycle, roomId) {
+            if (!upcomingDates.some(d => d.iso === dateIso)) {
+                const built = buildDateMeta(dateIso);
+                if (built) {
+                    upcomingDates[upcomingDates.length - 1] = built;
+                }
+            }
+            currentDateIso = dateIso;
+            closeMyBookingsModal();
+            renderAll();
+            openRoomModal(roomId, cycle);
+        };
+
+        function renderMyBookingsList() {
+            const queryText = (document.getElementById('my-bookings-search')?.value || '').trim().toLowerCase();
+            const queryDigits = normalizePhoneDigits(queryText);
+            const listEl = document.getElementById('my-bookings-list');
+            const summaryEl = document.getElementById('my-bookings-summary');
+            if (!listEl || !summaryEl) return;
+
+            const items = [];
+            Object.entries(bookingsMap || {}).forEach(([key, booking]) => {
+                if (!booking) return;
+                const guides = getGuidesFromBooking(booking);
+                if (!guides.length) return;
+
+                const parts = key.split('_');
+                const dateIso = booking.date || parts[0] || '';
+                const cycle = booking.cycle || parts[1] || 'young';
+                const roomId = booking.roomId || parts.slice(2).join('_') || '';
+
+                const matchesText = !queryText ||
+                    guides.some(g => (g.name || '').toLowerCase().includes(queryText)) ||
+                    (booking.note || '').toLowerCase().includes(queryText) ||
+                    getRoomNameById(roomId).toLowerCase().includes(queryText) ||
+                    (queryDigits && guides.some(g => normalizePhoneDigits(g.phone).includes(queryDigits)));
+
+                if (matchesText) {
+                    items.push({ dateIso, cycle, roomId, guides, note: booking.note || '' });
+                }
+            });
+
+            items.sort((a, b) => {
+                if (a.dateIso !== b.dateIso) return a.dateIso.localeCompare(b.dateIso);
+                if (a.cycle !== b.cycle) return a.cycle.localeCompare(b.cycle);
+                return getRoomNameById(a.roomId).localeCompare(getRoomNameById(b.roomId), 'he');
+            });
+
+            summaryEl.textContent = queryText
+                ? `נמצאו ${items.length} שריונים תואמים`
+                : `סה"כ ${items.length} שריונים פעילים בכל התאריכים`;
+
+            if (!items.length) {
+                listEl.innerHTML = `<div class="bg-slate-50 border-2 border-dashed border-slate-400 rounded-2xl p-5 text-center text-sm font-bold text-slate-600">לא נמצאו שריונים להצגה.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map((item) => {
+                const guidesText = item.guides
+                    .map((g, idx) => `${idx + 1}. ${escapeHtml(g.name)}${g.phone ? ` (${escapeHtml(g.phone)})` : ''}`)
+                    .join(' • ');
+                return `
+                    <div class="bg-amber-50/70 border-2 border-slate-900 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="space-y-0.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                                <span class="bg-white border border-slate-900 rounded-lg px-2 py-0.5">${escapeHtml(formatDateLabelForBooking(item.dateIso))}</span>
+                                <span class="bg-emerald-200 border border-slate-900 rounded-lg px-2 py-0.5">${escapeHtml(CYCLE_LABELS[item.cycle] || item.cycle)}</span>
+                                <span class="bg-sky-200 border border-slate-900 rounded-lg px-2 py-0.5">🚪 ${escapeHtml(getRoomNameById(item.roomId))}</span>
+                            </div>
+                            <div class="text-sm font-bold text-slate-900 truncate">${guidesText}</div>
+                            ${item.note ? `<div class="text-xs font-semibold text-slate-600 truncate">📝 ${escapeHtml(item.note)}</div>` : ''}
+                        </div>
+                        <button type="button" onclick="jumpToBookingFromList('${escapeHtml(item.dateIso)}', '${escapeHtml(item.cycle)}', '${escapeHtml(item.roomId)}')"
+                            class="cartoon-btn bg-amber-300 text-slate-900 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">
+                            פתח / ערוך
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
         window.handleAdminPasswordSubmit = function(e) {
             e.preventDefault();
             const entered = document.getElementById('admin-password-input').value;
             const errEl = document.getElementById('admin-password-error');
-            if (entered !== ADMIN_PASSCODE) {
+            if (entered !== getAdminPasscode()) {
                 errEl.textContent = 'סיסמה שגויה. נסו שוב.';
                 errEl.classList.remove('hidden');
                 return;
@@ -616,6 +825,54 @@
             closeAdminPasswordModal();
             setAdminModeUi(true);
             showToast('נכנסת למצב מנהל 🛡️');
+        };
+
+        window.openChangeAdminPasswordModal = function() {
+            if (!isAdminMode) {
+                openAdminPasswordModal();
+                return;
+            }
+            const modal = document.getElementById('change-password-modal');
+            document.getElementById('new-admin-password-input').value = '';
+            document.getElementById('confirm-admin-password-input').value = '';
+            document.getElementById('change-password-error').classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('new-admin-password-input').focus(), 50);
+        };
+
+        window.closeChangeAdminPasswordModal = function() {
+            const modal = document.getElementById('change-password-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.handleChangeAdminPasswordSubmit = function(e) {
+            e.preventDefault();
+            const pass1 = document.getElementById('new-admin-password-input').value.trim();
+            const pass2 = document.getElementById('confirm-admin-password-input').value.trim();
+            const errEl = document.getElementById('change-password-error');
+            if (pass1.length < 4) {
+                errEl.textContent = 'הסיסמה החדשה חייבת להכיל לפחות 4 תווים.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (pass1 !== pass2) {
+                errEl.textContent = 'הסיסמאות אינן תואמות.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            try { localStorage.setItem(ADMIN_PASSCODE_KEY, pass1); } catch (err) {}
+            syncAdminPasscodeToCloud(pass1);
+            closeChangeAdminPasswordModal();
+            showToast('סיסמת המנהל עודכנה 🔑');
+        };
+
+        window.resetAdminPasswordToDefault = function() {
+            try { localStorage.removeItem(ADMIN_PASSCODE_KEY); } catch (err) {}
+            syncAdminPasscodeToCloud(ADMIN_PASSCODE);
+            closeChangeAdminPasswordModal();
+            showToast('סיסמת המנהל אופסה לברירת המחדל');
         };
 
         window.toggleAdminMode = function() {
@@ -1017,6 +1274,8 @@
         document.getElementById('booking-modal').addEventListener('click', (e) => { if (e.target.id === 'booking-modal') closeRoomModal(); });
         document.getElementById('firebase-modal').addEventListener('click', (e) => { if (e.target.id === 'firebase-modal') closeFirebaseConfigModal(); });
         document.getElementById('admin-password-modal').addEventListener('click', (e) => { if (e.target.id === 'admin-password-modal') closeAdminPasswordModal(); });
+        document.getElementById('change-password-modal').addEventListener('click', (e) => { if (e.target.id === 'change-password-modal') closeChangeAdminPasswordModal(); });
+        document.getElementById('my-bookings-modal').addEventListener('click', (e) => { if (e.target.id === 'my-bookings-modal') closeMyBookingsModal(); });
 
         loadLogo();
         loadBookings();
