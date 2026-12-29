@@ -314,7 +314,7 @@
                     </div>
 
                     <div id="guide-pin-container" class="bg-purple-50/80 border-2 border-slate-900 rounded-2xl p-3.5 space-y-2">
-                        <label id="guide-pin-label" class="block text-sm font-bold text-slate-900">🔐 קוד אישי (4 ספרות) לביטול המשמרת</label>
+                        <label id="guide-pin-label" class="block text-sm font-bold text-slate-900">🔐 קוד אישי (4 ספרות) לביטול השריון</label>
                         <input id="input-pin" type="password" inputmode="numeric" maxlength="4" placeholder="למשל: 1234"
                             class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 text-sm font-bold tracking-widest text-center bg-white">
                         <p id="guide-pin-hint" class="text-[11px] font-semibold text-slate-600">הקוד לא מוצג לאחרים וישמש רק אתכם אם תרצו לבטל את השריון.</p>
@@ -1506,13 +1506,13 @@
                 pinHint.textContent = 'כמנהלים תוכלו לאפס או לשחרר את החדר גם ללא הקוד.';
             } else if (!isBooked) {
                 pinContainer.classList.remove('hidden');
-                pinLabel.textContent = '🔐 קוד אישי (4 ספרות) לביטול המשמרת *';
+                pinLabel.textContent = '🔐 קוד אישי (4 ספרות) לביטול השריון *';
                 pinHint.textContent = 'בחרו קוד בן 4 ספרות. רק מי שיודע את הקוד (או מנהל) יוכל לבטל.';
             } else {
                 pinContainer.classList.remove('hidden');
                 pinLabel.textContent = guides.length === 1
                     ? '🔐 קוד אישי (4 ספרות) — להצטרפות או לביטול'
-                    : '🔐 קוד אישי (4 ספרות) לביטול המשמרת';
+                    : '🔐 קוד אישי (4 ספרות) לביטול השריון';
                 pinHint.textContent = 'לשחרור החדר, הזינו את הקוד בן 4 הספרות שהוגדר בשריון.';
             }
 
